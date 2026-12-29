@@ -8,12 +8,14 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
 import androidx.test.core.app.ApplicationProvider
+import io.github.auborddulit.indiananotes.notes.Note
 import io.github.auborddulit.kit.Accent
 import io.github.auborddulit.kit.Kit
 import io.github.auborddulit.kit.KitTheme
@@ -30,7 +32,8 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
 /**
- * Un choix du propriétaire essayé comme sur un téléphone : l'appui long sur une pastille de filtre.
+ * Deux choix du propriétaire essayés comme sur un téléphone : la fenêtre « Cette note a changé à
+ * deux endroits », et l'appui long sur une pastille de filtre. Données inventées.
  */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -55,6 +58,33 @@ class ChoixALEcranTest {
             }
         }
         regle.waitForIdle()
+    }
+
+    private val maintenant = System.currentTimeMillis() / 1000
+    private val ici = Note(id = 1, titre = "Potager", contenu = "Potager\n- arrosé **deux fois** par semaine\n- pailler", modifie = maintenant)
+    private val ailleurs = Note(id = 2, titre = "Potager (autre version)", contenu = "Potager\n- arrosé une fois, le dimanche\n- pailler", modifie = maintenant)
+
+    @Test fun `la fenetre montre ce qui distingue chaque version, sans symboles`() {
+        montrer { ContenuConflit(ici, ailleurs, onDeux = {}, onIci = {}, onServeur = {}) }
+        regle.onNodeWithText("Cette note a changé à deux endroits").assertIsDisplayed()
+        regle.onNodeWithText("« Potager » a été modifiée sur ce téléphone et ailleurs.").assertIsDisplayed()
+        regle.onNodeWithText("…• arrosé deux fois par semaine", useUnmergedTree = true).assertIsDisplayed()
+        regle.onNodeWithText("…• arrosé une fois, le dimanche", useUnmergedTree = true).assertIsDisplayed()
+    }
+
+    @Test fun `chaque bouton de la fenetre donne sa reponse`() {
+        val reponses = ArrayList<String>()
+        montrer { ContenuConflit(ici, ailleurs, onDeux = { reponses += "deux" }, onIci = { reponses += "ici" }, onServeur = { reponses += "serveur" }) }
+        regle.onNodeWithText("Garder celle du serveur").performClick()
+        regle.onNodeWithText("Garder celle du téléphone").performClick()
+        regle.onNodeWithText("Garder les deux").performClick()
+        assertEquals(listOf("serveur", "ici", "deux"), reponses)
+    }
+
+    @Test fun `une version qui n'a plus rien a cet endroit le dit`() {
+        montrer { ContenuConflit(ici.copy(contenu = "Potager\n- pailler\n- semer"), ici.copy(id = 2, contenu = "Potager\n- pailler"), {}, {}, {}) }
+        regle.onNodeWithText("…• semer", useUnmergedTree = true).assertIsDisplayed()
+        regle.onNodeWithText("Rien à cet endroit", useUnmergedTree = true).assertIsDisplayed()
     }
 
     @Test fun `un appui long sur la pastille d'une categorie demande sa fiche, un appui court filtre toujours`() {

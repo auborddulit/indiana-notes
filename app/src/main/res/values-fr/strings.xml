@@ -59,7 +59,15 @@
     <string name="bandeau_note_supprimee">Note supprimée</string>
     <string name="bandeau_notes_supprimees">%1$d notes supprimées</string>
     <string name="bandeau_annuler">Annuler</string>
-    <string name="avis_deux_versions">« %1$s » a changé ici et ailleurs : les deux versions sont gardées.</string>
+    <string name="conflit_titre">Cette note a changé à deux endroits</string>
+    <string name="conflit_texte">« %1$s » a été modifiée sur ce téléphone et ailleurs.</string>
+    <string name="conflit_ici">Sur ce téléphone</string>
+    <string name="conflit_serveur">Sur le serveur</string>
+    <string name="conflit_rien">Rien à cet endroit</string>
+    <string name="conflit_pareil">Même texte, lignes vides différentes</string>
+    <string name="conflit_garder_deux">Garder les deux</string>
+    <string name="conflit_garder_ici">Garder celle du téléphone</string>
+    <string name="conflit_garder_serveur">Garder celle du serveur</string>
     <string name="avis_suppression_annulee">« %1$s » a changé ailleurs : elle n’a pas été supprimée.</string>
     <string name="avis_lecture_seule">« %1$s » est en lecture seule : tes changements sont dans une copie.</string>
 
@@ -112,6 +120,7 @@
     <string name="editeur_style_paragraphe">Style du paragraphe</string>
     <string name="editeur_titre">Titre</string>
     <string name="editeur_sous_titre">Sous-titre</string>
+    <string name="editeur_petit_titre">Petit titre</string>
     <string name="editeur_texte">Texte</string>
     <string name="editeur_puces">Liste à puces</string>
     <string name="editeur_case">Case à cocher</string>
@@ -120,7 +129,6 @@
     <string name="editeur_annuler">Annuler</string>
     <string name="editeur_retablir">Rétablir</string>
     <string name="editeur_lettre_gras">G</string>
-    <string name="editeur_petit_titre">Petit titre</string>
     <string name="editeur_gras">Gras</string>
     <string name="editeur_italique">Italique</string>
     <string name="editeur_lien">Lien</string>

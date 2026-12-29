@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.listSaver
@@ -53,9 +54,15 @@ import io.github.auborddulit.kit.Accent
 import io.github.auborddulit.kit.Kit
 import kotlinx.coroutines.delay
 
-/** Ce qui doit survivre à une rotation de l'écran : la note ouverte, avec son historique d'annulation. */
+/**
+ * Ce qui doit survivre à une rotation de l'écran : la note ouverte, avec son historique
+ * d'annulation, et les notes pour lesquelles il reste à demander quelle version garder.
+ */
 class Garde : ViewModel() {
     var ouverte: NoteOuverte? = null
+
+    /** Les notes changées ici et ailleurs. Rien n'est en jeu si la liste se perd : les deux versions sont déjà gardées. */
+    val questions = mutableStateListOf<Avis.DeuxVersions>()
 }
 
 /** Les écrans empilés au-dessus de l'accueil. */
@@ -154,11 +161,19 @@ fun Appli(
         if (bandeau === actuel) bandeau = null
     }
 
-    // Ce que la synchronisation a à dire (« deux versions »…) passe en bandeau, un message à la fois.
-    val premierAvis = avis.firstOrNull()
+    // Une note changée ici et ailleurs : la question « laquelle garder ? » attend son tour (voir en bas).
+    LaunchedEffect(avis) {
+        val deux = avis.filterIsInstance<Avis.DeuxVersions>()
+        if (deux.isNotEmpty()) {
+            garde.questions += deux
+            session.avisLus(deux)
+        }
+    }
+
+    // Le reste de ce que la synchronisation a à dire passe en bandeau, un message à la fois.
+    val premierAvis = avis.firstOrNull { it !is Avis.DeuxVersions }
     val texteAvis = when (premierAvis) {
-        null -> null
-        is Avis.DeuxVersions -> stringResource(R.string.avis_deux_versions, premierAvis.titre)
+        null, is Avis.DeuxVersions -> null
         is Avis.SuppressionAnnulee -> stringResource(R.string.avis_suppression_annulee, premierAvis.titre)
         is Avis.CopieLectureSeule -> stringResource(R.string.avis_lecture_seule, premierAvis.titre)
     }
@@ -212,6 +227,7 @@ fun Appli(
                                 onCategorie = { ids -> categoriesPour = ids },
                                 onPartager = { note -> contexte.partagerTexte(Texte.simple(note.contenu)) },
                                 onSupprimer = ::supprimer,
+                                onFicheCategorie = { nom -> fiche = nom },
                             ),
                         )
                         Ecran.RECHERCHE -> EcranRecherche(
@@ -227,7 +243,6 @@ fun Appli(
                             } else {
                                 val note = ouverte.id?.let { id -> notes.firstOrNull { it.id == id && it.visible } }
                                 fun enregistrer(contenu: String): Long? {
-                                onFicheCategorie = { nom -> fiche = nom },
                                     val id = ouverte.id
                                     // Une nouvelle note vide n'est pas gardée ; une note disparue entre-temps est recréée plutôt que perdue.
                                     val gardee = if (id != null) depot.changerContenu(id, contenu) else null
@@ -258,12 +273,14 @@ fun Appli(
                                         onSupprimer = { ouverte.id?.let { supprimer(setOf(it)) }; retour() },
                                         onOuvrirLien = { contexte.ouvrirLien(it) },
                                         onVersionArrivee = { arrivee ->
-                                            depot.inserer(
+                                            // La version arrivée est mise à l'abri dans une copie ; la question sera posée en quittant la note.
+                                            val copie = depot.inserer(
                                                 Note(
                                                     id = 0, titre = "${arrivee.titre} $suffixeCopie".trim(), categorie = arrivee.categorie, contenu = arrivee.contenu,
                                                     modifie = arrivee.modifie, etat = Etat.MODIFIEE, aEnvoyer = Depot.TOUT,
                                                 ),
                                             )
+                                            garde.questions += Avis.DeuxVersions(arrivee.titre, arrivee.id, copie.id)
                                             session.synchroniser()
                                         },
                                         onRetour = ::retour,
@@ -274,7 +291,7 @@ fun Appli(
                         Ecran.REGLAGES -> EcranReglages(
                             prefs, compte, BuildConfig.VERSION_NAME, enAttente = remember(notes) { depot.enAttente() }, verrouPossible = verrouPossible,
                             onChanger = { app.reglages.changer(it) },
-                            onDeconnecter = { pile.clear(); garde.ouverte = null; bandeau = null; session.deconnecter { } },
+                            onDeconnecter = { pile.clear(); garde.ouverte = null; garde.questions.clear(); bandeau = null; session.deconnecter { } },
                             onAPropos = { pile.add(Ecran.A_PROPOS) }, onRetour = ::retour,
                         )
                         Ecran.A_PROPOS -> EcranAPropos(
@@ -293,6 +310,24 @@ fun Appli(
                     )
                 }
             }
+        }
+    }
+
+    // ----- « Cette note a changé à deux endroits » : une question à la fois, jamais en pleine frappe.
+    val question = garde.questions.firstOrNull()
+    if (question != null && !verrouille && compte != null && connexion is EtatConnexion.Repos && pile.lastOrNull() != Ecran.EDITEUR) {
+        val ici = notes.firstOrNull { it.id == question.idNote && it.visible }
+        val copie = notes.firstOrNull { it.id == question.idCopie && it.visible }
+        if (ici == null || copie == null) {
+            // L'une des deux a été supprimée entre-temps : il n'y a plus rien à choisir.
+            LaunchedEffect(question) { garde.questions.remove(question) }
+        } else {
+            FenetreConflit(
+                ici, copie,
+                onDeux = { garde.questions.remove(question) },
+                onIci = { depot.garderVersionDuTelephone(question.idCopie); garde.questions.remove(question) },
+                onServeur = { depot.garderVersionDuServeur(question.idNote, question.idCopie); garde.questions.remove(question) },
+            )
         }
     }
 

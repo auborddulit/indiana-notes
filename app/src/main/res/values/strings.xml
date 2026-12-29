@@ -63,7 +63,15 @@
     <string name="bandeau_note_supprimee">Note deleted</string>
     <string name="bandeau_notes_supprimees">%1$d notes deleted</string>
     <string name="bandeau_annuler">Undo</string>
-    <string name="avis_deux_versions">“%1$s” was changed here and elsewhere: both versions are kept.</string>
+    <string name="conflit_titre">This note changed in two places</string>
+    <string name="conflit_texte">“%1$s” was changed on this phone and elsewhere.</string>
+    <string name="conflit_ici">On this phone</string>
+    <string name="conflit_serveur">On the server</string>
+    <string name="conflit_rien">Nothing at this place</string>
+    <string name="conflit_pareil">Same text, different blank lines</string>
+    <string name="conflit_garder_deux">Keep both</string>
+    <string name="conflit_garder_ici">Keep the phone’s</string>
+    <string name="conflit_garder_serveur">Keep the server’s</string>
     <string name="avis_suppression_annulee">“%1$s” was changed elsewhere: it was not deleted.</string>
     <string name="avis_lecture_seule">“%1$s” is now read-only: your changes are in a copy.</string>
 
@@ -117,6 +125,7 @@
     <string name="editeur_style_paragraphe">Paragraph style</string>
     <string name="editeur_titre">Heading</string>
     <string name="editeur_sous_titre">Subheading</string>
+    <string name="editeur_petit_titre">Small heading</string>
     <string name="editeur_texte">Text</string>
     <string name="editeur_puces">Bulleted list</string>
     <string name="editeur_case">Checkbox</string>
@@ -125,7 +134,6 @@
     <string name="editeur_annuler">Undo</string>
     <string name="editeur_retablir">Redo</string>
     <string name="editeur_lettre_gras">B</string>
-    <string name="editeur_petit_titre">Small heading</string>
     <string name="editeur_lettre_italique" translatable="false">I</string>
     <string name="editeur_gras">Bold</string>
     <string name="editeur_italique">Italic</string>

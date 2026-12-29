@@ -430,6 +430,7 @@ class SynchronisationTest {
         assertTrue(rapport.reussi)
         val avis = rapport.avis.single() as Avis.DeuxVersions
         assertEquals("Courses", avis.titre)
+        assertEquals(note.id, avis.idNote)
 
         val gardee = depot.note(note.id)!!
         assertEquals("Courses\nPain\nLait", gardee.contenu)
@@ -448,6 +449,73 @@ class SynchronisationTest {
         assertEquals("Courses (autre version)", copieSurServeur.titre)
         assertEquals(2, serveur.notes.size)
         assertEquals(2, depot.notes.value.size)
+    }
+
+    /** Une note changée des deux côtés, synchronisée : la note garde « Lait », la copie porte « Fromage ». */
+    private fun deuxVersions(): Avis.DeuxVersions {
+        val note = noteAJour("Courses\nPain")
+        depot.changerContenu(note.id, "Courses\nPain\nLait")
+        serveur.changerAilleurs(note.idServeur!!, contenu = "Courses\nPain\nFromage")
+        return synchro().avis.single() as Avis.DeuxVersions
+    }
+
+    @Test
+    fun `garder celle du telephone - la copie disparait du telephone et du serveur`() {
+        val avis = deuxVersions()
+
+        assertTrue(depot.garderVersionDuTelephone(avis.idCopie))
+        val rapport = synchro()
+
+        assertTrue(rapport.reussi)
+        assertTrue(rapport.avis.isEmpty())
+        assertEquals("Courses\nPain\nLait", serveur.notes.values.single().contenu)
+        assertEquals("Courses\nPain\nLait", depot.notes.value.single().contenu)
+        assertEquals(avis.idNote, depot.notes.value.single().id)
+    }
+
+    @Test
+    fun `garder celle du serveur - la note reprend ce texte partout et la copie disparait`() {
+        val avis = deuxVersions()
+
+        assertTrue(depot.garderVersionDuServeur(avis.idNote, avis.idCopie))
+        val rapport = synchro()
+
+        assertTrue(rapport.reussi)
+        assertTrue(rapport.avis.isEmpty())
+        val seule = depot.notes.value.single()
+        assertEquals(avis.idNote, seule.id)
+        assertEquals("Courses\nPain\nFromage", seule.contenu)
+        assertEquals(Etat.PROPRE, seule.etat)
+        assertEquals("Courses\nPain\nFromage", serveur.notes.values.single().contenu)
+        assertEquals("Courses", serveur.notes.values.single().titre)
+    }
+
+    @Test
+    fun `sans reponse, les deux versions restent des deux cotes`() {
+        deuxVersions()
+
+        assertTrue(synchro().reussi)
+
+        assertEquals(setOf("Courses\nPain\nLait", "Courses\nPain\nFromage"), depot.notes.value.map { it.contenu }.toSet())
+        assertEquals(setOf("Courses\nPain\nLait", "Courses\nPain\nFromage"), serveur.notes.values.map { it.contenu }.toSet())
+    }
+
+    @Test
+    fun `une copie refusee pendant que son envoi est en route est quand meme retiree du serveur`() {
+        val note = noteAJour("Courses\nPain")
+        depot.changerContenu(note.id, "Courses\nPain\nLait")
+        serveur.changerAilleurs(note.idServeur!!, contenu = "Courses\nPain\nFromage")
+        // La réponse « garder celle du téléphone » tombe juste quand la copie part au serveur.
+        serveur.pendant = { requete ->
+            if (requete.methode == "POST") depot.notes.value.firstOrNull { it.titre.endsWith("(autre version)") }?.let { depot.garderVersionDuTelephone(it.id) }
+        }
+
+        assertTrue(synchro().reussi)
+        serveur.pendant = null
+        assertTrue(synchro().reussi)
+
+        assertEquals("Courses\nPain\nLait", serveur.notes.values.single().contenu)
+        assertEquals("Courses\nPain\nLait", depot.notes.value.single().contenu)
     }
 
     @Test
