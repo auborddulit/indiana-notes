@@ -1,0 +1,181 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="signature">Sa place est dans un carnet !</string>
+    <string name="partage_recu_libelle">Nouvelle note</string>
+    <string name="titre_nouvelle_note">Nouvelle note</string>
+    <string name="suffixe_autre_version">(autre version)</string>
+    <string name="annuler">Annuler</string>
+    <string name="enregistrer">Enregistrer</string>
+
+    <string name="accueil_chercher">Chercher une note</string>
+    <string name="accueil_ecrire">Écrire</string>
+    <string name="accueil_voir_liste">Voir en liste</string>
+    <string name="accueil_voir_tuiles">Voir en tuiles</string>
+    <string name="filtre_toutes">Toutes</string>
+    <string name="filtre_favoris">Favoris</string>
+    <string name="groupe_favoris">Favoris</string>
+    <string name="groupe_autres">Autres notes</string>
+    <string name="periode_aujourdhui">Aujourd’hui</string>
+    <string name="periode_semaine">Cette semaine</string>
+    <string name="periode_mois">Ce mois-ci</string>
+    <string name="periode_anciennes">Plus anciennes</string>
+    <string name="vide_titre">Rien à voir ici, pour l’instant</string>
+    <string name="vide_phrase">Écris ta première note : une idée, une liste de courses, un pense-bête.</string>
+    <string name="vide_phrase_filtre">Aucune note ne correspond à ce filtre.</string>
+    <string name="vide_ecrire">Écrire une note</string>
+    <string name="cases_cochees">%1$d sur %2$d cochés</string>
+
+    <string name="date_hier">hier</string>
+    <string name="date_aujourdhui_a">aujourd’hui, %1$s</string>
+    <string name="date_modifiee_aujourdhui">Modifiée aujourd’hui à %1$s</string>
+    <string name="date_modifiee_hier">Modifiée hier à %1$s</string>
+    <string name="date_modifiee_le">Modifiée le %1$s</string>
+    <string name="synchro_jamais">jamais</string>
+    <string name="synchro_a_l_instant">à l’instant</string>
+    <string name="synchro_il_y_a_min">il y a %1$d min</string>
+    <string name="synchro_il_y_a_h">il y a %1$d h</string>
+
+    <string name="etat_pas_de_reseau">Pas de réseau</string>
+    <string name="etat_attente_wifi">En attente du Wi-Fi</string>
+    <string name="etat_injoignable">Ton serveur ne répond pas</string>
+    <string name="etat_refuse">Ton serveur refuse la connexion</string>
+    <string name="etat_sans_notes">L’app Notes n’est plus sur ton serveur</string>
+    <string name="etat_maintenance">Ton serveur est en maintenance</string>
+    <string name="etat_plein">Il n’y a plus de place sur ton serveur</string>
+    <string name="etat_serveur">Ton serveur a un souci</string>
+    <string name="etat_modifiables">Tes notes restent modifiables</string>
+    <string name="etat_synchronise">synchronisé %1$s</string>
+    <string name="etat_reessayer">Réessayer</string>
+    <string name="etat_se_reconnecter">Se reconnecter</string>
+
+    <string name="note_plus_d_actions">Plus d’actions</string>
+    <string name="note_mettre_favori">Mettre en favori</string>
+    <string name="note_retirer_favori">Retirer des favoris</string>
+    <string name="note_changer_categorie">Changer de catégorie</string>
+    <string name="note_partager">Partager le texte</string>
+    <string name="note_selectionner">Sélectionner plusieurs notes</string>
+    <string name="note_supprimer">Supprimer</string>
+    <string name="selection_fermer">Quitter la sélection</string>
+    <string name="bandeau_note_supprimee">Note supprimée</string>
+    <string name="bandeau_notes_supprimees">%1$d notes supprimées</string>
+    <string name="bandeau_annuler">Annuler</string>
+    <string name="avis_deux_versions">« %1$s » a changé ici et ailleurs : les deux versions sont gardées.</string>
+    <string name="avis_suppression_annulee">« %1$s » a changé ailleurs : elle n’a pas été supprimée.</string>
+    <string name="avis_lecture_seule">« %1$s » est en lecture seule : tes changements sont dans une copie.</string>
+
+    <string name="recherche_effacer">Effacer la recherche</string>
+    <string name="recherche_rien">Rien de tout ça ?</string>
+    <string name="recherche_creer">Créer la note « %1$s »</string>
+    <string name="tri_recentes">Plus récentes d’abord</string>
+    <string name="tri_anciennes">Plus anciennes d’abord</string>
+    <string name="tri_alphabetique">De A à Z</string>
+    <string name="tri_changer">Changer l’ordre</string>
+
+    <string name="categorie_titre">Catégorie</string>
+    <string name="categorie_aucune">Aucune</string>
+    <string name="categorie_sans">Sans catégorie</string>
+    <string name="categorie_actuelle">Catégorie actuelle</string>
+    <string name="categorie_modifier">Modifier la catégorie %1$s</string>
+    <string name="categorie_nouvelle">Nouvelle catégorie</string>
+    <string name="categorie_nom">Nom</string>
+    <string name="categorie_nom_exemple">Recettes</string>
+    <string name="categorie_couleur">Couleur</string>
+    <string name="couleur_aucune">Aucune</string>
+    <string name="categorie_exemple_titre">Pain au levain</string>
+    <string name="categorie_exemple_texte">Pain au levain\n500 g de farine, 350 g d’eau, 100 g de levain, 10 g de sel.</string>
+
+    <string name="connexion_phrase">Indiana Notes range tes notes sur ton serveur Nextcloud. Indique son adresse pour commencer.</string>
+    <string name="connexion_adresse">Adresse du serveur</string>
+    <string name="connexion_exemple">https://cloud.exemple.org</string>
+    <string name="connexion_bouton">Se connecter</string>
+    <string name="connexion_en_cours">Connexion…</string>
+    <string name="connexion_aide">La page de connexion de ton serveur s’ouvrira dans le navigateur. Ton mot de passe n’est pas gardé par l’app.</string>
+    <string name="connexion_attente">Termine la connexion sur la page de ton serveur, dans le navigateur, puis reviens ici.</string>
+    <string name="connexion_verification">Presque fini : vérification de l’app Notes sur ton serveur…</string>
+    <string name="connexion_rouvrir">Rouvrir la page</string>
+    <string name="connexion_erreur_introuvable">Aucun serveur trouvé à cette adresse. Vérifie l’adresse et ton réseau.</string>
+    <string name="connexion_erreur_pas_nextcloud">Cette adresse ne répond pas comme un serveur Nextcloud.</string>
+    <string name="connexion_erreur_sans_notes">L’app Notes n’est pas installée sur ce serveur. Demande à la personne qui s’en occupe de l’ajouter.</string>
+    <string name="connexion_erreur_refuse">Le serveur a refusé la connexion. Réessaie.</string>
+    <string name="verrou_titre">Déverrouiller Indiana Notes</string>
+    <string name="verrou_phrase">Tes notes sont verrouillées.</string>
+    <string name="verrou_bouton">Déverrouiller</string>
+
+    <string name="editeur_enregistre">Enregistré</string>
+    <string name="editeur_enregistrement">Enregistrement…</string>
+    <string name="editeur_hors_ligne">Hors ligne</string>
+    <string name="editeur_lecture_seule">Lecture seule</string>
+    <string name="editeur_mode_markdown">Mode Markdown</string>
+    <string name="editeur_terminer">Terminer</string>
+    <string name="editeur_modifier_markdown">Modifier en Markdown</string>
+    <string name="editeur_revenir_riche">Revenir au texte riche</string>
+    <string name="editeur_style_paragraphe">Style du paragraphe</string>
+    <string name="editeur_titre">Titre</string>
+    <string name="editeur_sous_titre">Sous-titre</string>
+    <string name="editeur_texte">Texte</string>
+    <string name="editeur_puces">Liste à puces</string>
+    <string name="editeur_case">Case à cocher</string>
+    <string name="editeur_citation">Citation</string>
+    <string name="editeur_bloc_de_code">Bloc de code</string>
+    <string name="editeur_annuler">Annuler</string>
+    <string name="editeur_retablir">Rétablir</string>
+    <string name="editeur_lettre_gras">G</string>
+    <string name="editeur_gras">Gras</string>
+    <string name="editeur_italique">Italique</string>
+    <string name="editeur_lien">Lien</string>
+    <string name="editeur_actif">activé</string>
+    <string name="editeur_couper">Couper</string>
+    <string name="editeur_copier">Copier</string>
+    <string name="editeur_coller">Coller</string>
+    <string name="editeur_tout">Tout sélectionner</string>
+    <string name="editeur_case_cochee">cochée</string>
+    <string name="editeur_case_pas_cochee">pas cochée</string>
+    <string name="lien_titre">Lien</string>
+    <string name="lien_adresse">Adresse</string>
+    <string name="lien_exemple">https://exemple.org</string>
+    <string name="lien_retirer">Retirer le lien</string>
+    <string name="lien_modifier">Modifier</string>
+    <string name="lien_ouvrir">Ouvrir</string>
+
+    <string name="reglages_compte">Compte</string>
+    <string name="reglages_serveur">Serveur Nextcloud</string>
+    <string name="reglages_connecte">%1$s · connecté en tant que %2$s</string>
+    <string name="reglages_deconnecter">Se déconnecter</string>
+    <string name="reglages_wifi">Synchroniser seulement en Wi-Fi</string>
+    <string name="reglages_wifi_aide">Sans Wi-Fi, tes notes restent sur le téléphone en attendant.</string>
+    <string name="reglages_verrou">Verrouiller l’app</string>
+    <string name="reglages_verrou_aide">Demande le code ou l’empreinte du téléphone à l’ouverture.</string>
+    <string name="reglages_verrou_impossible">Ton téléphone n’a ni code ni empreinte : règle-en un d’abord dans les réglages du téléphone.</string>
+    <string name="reglages_taille">Taille du texte</string>
+    <string name="reglages_taille_petit">Petit</string>
+    <string name="reglages_taille_grand">Grand</string>
+    <string name="langue_aide">« Système » suit la langue de ton téléphone.</string>
+    <string name="deconnexion_titre">Se déconnecter ?</string>
+    <string name="deconnexion_texte">Tes notes seront effacées de ce téléphone. Elles restent sur ton serveur Nextcloud.</string>
+
+    <string name="apropos_envoi_notes">Tes notes vont vers ton serveur Nextcloud</string>
+    <string name="apropos_envoi_notes_detail">Pour les synchroniser entre tes appareils.</string>
+    <string name="apropos_envoi_notes_detail_hote">%1$s, pour les synchroniser entre tes appareils.</string>
+    <string name="apropos_envoi_rien">Rien d’autre ne sort du téléphone</string>
+    <string name="apropos_envoi_rien_detail">Pas de statistiques, pas de publicité.</string>
+    <string name="apropos_licence_source_auteur">Licence, code source, auteur</string>
+    <string name="apropos_bibliotheques_titre">Bibliothèques utilisées</string>
+    <string name="apropos_bibliotheques_voir">Voir les bibliothèques et leurs licences</string>
+    <string name="apropos_credits">Crédits</string>
+    <string name="apropos_credit_notes">D’après Nextcloud Notes pour Android (GPL-3.0) et ses contributeurs.</string>
+    <string name="apropos_credit_style">Icône au style Arcticons. Police Outfit pour le nom.</string>
+    <string name="nouveautes_vide">Rien à montrer pour l’instant.</string>
+
+    <plurals name="nombre_notes">
+        <item quantity="one">%1$d note</item>
+        <item quantity="other">%1$d notes</item>
+    </plurals>
+    <plurals name="cases_autres">
+        <item quantity="one">+ %1$d autre</item>
+        <item quantity="other">+ %1$d autres</item>
+    </plurals>
+    <plurals name="deconnexion_en_attente">
+        <item quantity="one">Attention : %1$d changement n’a pas encore été envoyé et sera perdu.</item>
+        <item quantity="other">Attention : %1$d changements n’ont pas encore été envoyés et seront perdus.</item>
+    </plurals>
+</resources>
