@@ -337,7 +337,7 @@ fun EcranEditeur(
                 }
             }
 
-            // ----- Le menu « Aa » : Titre, Sous-titre, Texte
+            // ----- Le menu « Aa » : Titre, Sous-titre, Petit titre, Texte
             if (menuAa) {
                 Box(Modifier.fillMaxSize().clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) { menuAa = false })
                 Column(
@@ -347,7 +347,7 @@ fun EcranEditeur(
                     val genre = editeur.genreCourant
                     @Composable
                     fun choix(texte: Int, g: Genre, taille: Int, gras: Boolean) {
-                        val choisi = genre == g || (g == Genre.P && genre != Genre.H1 && genre != Genre.H2)
+                        val choisi = genre == g || (g == Genre.P && genre != Genre.H1 && genre != Genre.H2 && genre != Genre.H3)
                         Row(
                             Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable(role = Role.RadioButton) { menuAa = false; agir(editeur.choisirGenre(g)) }
                                 .semantics { selected = choisi }.padding(horizontal = 18.dp),
@@ -359,6 +359,7 @@ fun EcranEditeur(
                     }
                     choix(R.string.editeur_titre, Genre.H1, 22, true)
                     choix(R.string.editeur_sous_titre, Genre.H2, 19, true)
+                    choix(R.string.editeur_petit_titre, Genre.H3, 17, true)
                     choix(R.string.editeur_texte, Genre.P, 16, false)
                 }
             }
@@ -490,7 +491,7 @@ private fun BarreDOutils(champ: EtatChamp, onAa: () -> Unit, aaOuvert: Boolean) 
             fun basculer(g: Genre) { if (editeur.basculerGenre(g)) champ.rafraichir() }
 
             val aa = stringResource(R.string.editeur_lettres_aa)
-            outil(R.string.editeur_style_paragraphe, aaOuvert || genre == Genre.H1 || genre == Genre.H2, onClick = onAa) {
+            outil(R.string.editeur_style_paragraphe, aaOuvert || genre == Genre.H1 || genre == Genre.H2 || genre == Genre.H3, onClick = onAa) {
                 Text(aa, color = it, fontWeight = FontWeight.SemiBold, fontSize = 17.sp)
             }
             outil(R.string.editeur_puces, genre == Genre.PUCE, onClick = { basculer(Genre.PUCE) }, contenu = icone(Icones.Puces))

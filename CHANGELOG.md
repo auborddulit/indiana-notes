@@ -13,6 +13,7 @@ This changelog is also the app's “What's new” screen, and its first part bec
 - L'accueil en tuiles ou en liste, les favoris, les catégories et leurs couleurs.
 - La recherche dans toutes les notes, sans réseau.
 - Tout marche hors ligne : les changements partent au retour du réseau.
+- Une note changée sur le téléphone et ailleurs : l'app te demande quelle version garder, et rien n'est perdu si tu ne réponds pas.
 - Connexion par la page de ton serveur : l'app ne voit jamais ton mot de passe.
 - Thème clair ou sombre, six couleurs d'accent, en français et en anglais.
 
@@ -24,5 +25,6 @@ This changelog is also the app's “What's new” screen, and its first part bec
 - Home screen as tiles or as a list, favourites, categories and their colours.
 - Search across all your notes, with no network.
 - Everything works offline: your changes are sent when the network is back.
+- A note changed on the phone and elsewhere: the app asks which version to keep, and nothing is lost if you don't answer.
 - Sign-in through your server's own page: the app never sees your password.
 - Light or dark theme, six accent colours, in French and in English.

@@ -267,6 +267,76 @@ class DepotTest {
         assertEquals(listOf(Etat.SUPPRIMEE, Etat.PROPRE, Etat.SUPPRIMEE), depot.notes.value.map { it.etat })
     }
 
+    // ───────────────────── Deux versions : laquelle garder ─────────────────────
+
+    /** Une note qui garde le texte du téléphone, et la copie qui porte celui du serveur, déjà envoyée. */
+    private fun deuxVersions(): Triple<Depot, Note, Note> {
+        val d = depot(propre(1, "Potager\narrosé deux fois"), propre(2, "Potager\narrosé une fois").copy(titre = "Potager (autre version)"))
+        return Triple(d, d.note(1)!!, d.note(2)!!)
+    }
+
+    @Test
+    fun `garder celle du telephone supprime la copie et ne touche pas a la note`() {
+        val (d, note, copie) = deuxVersions()
+
+        assertTrue(d.garderVersionDuTelephone(copie.id))
+
+        assertEquals(note, d.note(note.id))
+        assertEquals(Etat.SUPPRIMEE, d.note(copie.id)!!.etat)
+        assertFalse(d.note(copie.id)!!.visible)
+        assertEquals("la suppression reste à porter au serveur", 1, d.enAttente())
+    }
+
+    @Test
+    fun `garder celle du serveur donne son texte a la note puis supprime la copie`() {
+        val (d, note, copie) = deuxVersions()
+        maintenant += 60_000
+
+        assertTrue(d.garderVersionDuServeur(note.id, copie.id))
+
+        val gardee = d.note(note.id)!!
+        assertEquals("Potager\narrosé une fois", gardee.contenu)
+        assertEquals(Etat.MODIFIEE, gardee.etat)
+        assertEquals(AEnvoyer.CONTENU, gardee.aEnvoyer)
+        assertEquals("le texte que le serveur connaissait", "Potager\narrosé deux fois", gardee.contenuDeBase)
+        assertEquals(Etat.SUPPRIMEE, d.note(copie.id)!!.etat)
+    }
+
+    @Test
+    fun `une copie pas encore envoyee n'est pas retiree sur-le-champ`() {
+        // Son envoi est peut-être en route : elle reste, marquée supprimée, pour l'être aussi sur le serveur.
+        val d = depot(propre(1, "Potager"))
+        val copie = d.inserer(Note(id = 0, titre = "Potager (autre version)", contenu = "Potager\nautre", etat = Etat.MODIFIEE, aEnvoyer = Depot.TOUT))
+
+        assertTrue(d.garderVersionDuTelephone(copie.id))
+
+        assertEquals(Etat.SUPPRIMEE, d.note(copie.id)!!.etat)
+        assertEquals("rien à porter au serveur tant qu'elle n'y est pas", 0, d.enAttente())
+    }
+
+    @Test
+    fun `si la note est en lecture seule ou a disparu, les deux versions restent`() {
+        val d = depot(propre(1, "Potager", lectureSeule = true), propre(2, "Potager\nautre"))
+        assertFalse(d.garderVersionDuServeur(1, 2))
+        assertEquals("Potager", d.note(1)!!.contenu)
+        assertTrue(d.note(2)!!.visible)
+
+        assertFalse(d.garderVersionDuServeur(99, 2))
+        assertTrue(d.note(2)!!.visible)
+    }
+
+    @Test
+    fun `si la copie a deja ete supprimee, rien ne change`() {
+        val (d, note, copie) = deuxVersions()
+        d.supprimerEnAttente(listOf(copie.id))
+
+        assertFalse(d.garderVersionDuTelephone(copie.id))
+        assertFalse(d.garderVersionDuServeur(note.id, copie.id))
+
+        assertEquals(note, d.note(note.id))
+        assertEquals(Etat.SUPPRESSION_EN_ATTENTE, d.note(copie.id)!!.etat)
+    }
+
     @Test
     fun `le compte des changements pas encore envoyes`() {
         val depot = depot(propre(1), propre(2), propre(3), propre(4))

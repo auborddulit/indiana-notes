@@ -50,7 +50,6 @@ val BIBLIOTHEQUES = listOf(
     Bibliotheque("AndroidX Core, Activity, Lifecycle", "Apache-2.0", "https://github.com/androidx/androidx"),
     Bibliotheque("Jetpack Compose", "Apache-2.0", "https://github.com/androidx/androidx"),
     Bibliotheque("Compose Material 3", "Apache-2.0", "https://github.com/androidx/androidx"),
-    Bibliotheque("AndroidX WorkManager", "Apache-2.0", "https://github.com/androidx/androidx"),
     Bibliotheque("Kit graphisme auborddulit", "MIT", "https://github.com/auborddulit/kit-graphisme-app"),
     Bibliotheque("Outfit (police)", "OFL-1.1", "https://github.com/Outfitio/Outfit-Fonts"),
 )

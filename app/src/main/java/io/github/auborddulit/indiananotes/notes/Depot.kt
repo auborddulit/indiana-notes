@@ -174,6 +174,35 @@ class Depot(
         confirmerSuppression(_notes.value.filter { it.etat == Etat.SUPPRESSION_EN_ATTENTE }.map { it.id })
     }
 
+    // ----- « Cette note a changé à deux endroits » : la note garde la version du téléphone, une copie garde l'autre.
+
+    /**
+     * Réponse « garder celle du téléphone » : la copie [idCopie], qui portait l'autre version, est
+     * supprimée. Rend faux, sans rien changer, si la copie n'est plus là.
+     */
+    fun garderVersionDuTelephone(idCopie: Long): Boolean = synchronized(verrou) { jeter(idCopie) }
+
+    /**
+     * Réponse « garder celle du serveur » : la note [idNote] prend le texte de la copie [idCopie],
+     * puis la copie est supprimée. Rend faux, sans rien changer, si l'une des deux n'est plus là ou
+     * si la note ne peut pas être changée (lecture seule) : les deux versions restent alors.
+     */
+    fun garderVersionDuServeur(idNote: Long, idCopie: Long): Boolean = synchronized(verrou) {
+        val copie = note(idCopie)?.takeIf { it.visible } ?: return false
+        changerContenu(idNote, copie.contenu) ?: return false
+        jeter(idCopie)
+    }
+
+    /**
+     * Supprime une note sans passer par le bandeau « Annuler ». Elle n'est jamais retirée sur-le-champ :
+     * si son envoi au serveur est en route, la synchronisation suivante la supprimera aussi là-bas.
+     */
+    private fun jeter(id: Long): Boolean {
+        val note = note(id)?.takeIf { it.visible } ?: return false
+        changer(note.copy(etat = Etat.SUPPRIMEE))
+        return true
+    }
+
     /**
      * Combien de notes ont un changement que le serveur ne connaît pas encore : créées, changées,
      * ou supprimées ici alors qu'elles sont encore sur le serveur.

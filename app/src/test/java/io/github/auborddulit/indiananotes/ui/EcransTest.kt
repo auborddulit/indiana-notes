@@ -5,6 +5,9 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
+import androidx.compose.foundation.layout.padding
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.Modifier
 import com.github.takahirom.roborazzi.captureRoboImage
 import io.github.auborddulit.indiananotes.donnees.Preferences
@@ -122,6 +125,16 @@ class EcransTest {
         val editeur = Editeur(note.contenu)
         editeur.saisir(editeur.texte, Plage.curseur(editeur.texte.indexOf("calendrier") + 3))
         EcranEditeur(NoteOuverte(note.id, note.categorie, EtatChamp(editeur), note.contenu), note, Exemples.prefs, horsLigne = false, ActionsEditeur())
+    }
+
+    @Test fun `fenetre deux versions`() = dessiner("17-deux-versions") {
+        val ici = Exemples.notes[0]
+        val ailleurs = ici.copy(id = 99, contenu = ici.contenu.replace("une fois* par semaine", "deux fois* par semaine"), modifie = ici.modifie - 1300)
+        EcranAccueil(Exemples.notes, Exemples.prefs, Exemples.synchro, Exemples.enLigne, ActionsAccueil())
+        // Le voile que la vraie fenêtre pose sur l'écran.
+        Box(Modifier.fillMaxSize().background(Kit.couleurs.texte.copy(alpha = 0.45f)).padding(horizontal = 28.dp), contentAlignment = Alignment.Center) {
+            ContenuConflit(ici, ailleurs, onDeux = {}, onIci = {}, onServeur = {})
+        }
     }
 
     @Test fun `editeur en mode markdown`() = dessiner("07-mode-markdown") {

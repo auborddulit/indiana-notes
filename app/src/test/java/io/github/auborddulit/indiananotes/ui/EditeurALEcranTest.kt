@@ -166,6 +166,18 @@ class EditeurALEcranTest {
         assertEquals("Courses\n## Légumes", editeur.markdown())
     }
 
+    @Test fun `le menu Aa fait un petit titre, puis le remet en texte`() {
+        val editeur = ouvrir("Courses\nLégumes")
+        regle.onNodeWithContentDescription("Paragraph style").performClick()
+        regle.onNodeWithText("Small heading").performClick()
+        regle.waitForIdle()
+        assertEquals("Courses\n### Légumes", editeur.markdown())
+        regle.onNodeWithContentDescription("Paragraph style").performClick()
+        regle.onNodeWithText("Text").performClick()
+        regle.waitForIdle()
+        assertEquals("Courses\nLégumes", editeur.markdown())
+    }
+
     @Test fun `le mode Markdown montre les symboles, Terminer revient au texte riche sans rien changer`() {
         val markdown = "Courses\n- [ ] **pain** complet"
         val editeur = ouvrir(markdown)

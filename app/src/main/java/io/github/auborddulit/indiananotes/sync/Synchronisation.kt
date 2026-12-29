@@ -33,8 +33,12 @@ sealed interface Avis {
     /** Le titre de la note concernée. */
     val titre: String
 
-    /** La note a changé ici et ailleurs : elle garde le texte d'ici, l'autre texte est dans la copie [idCopie]. */
-    data class DeuxVersions(override val titre: String, val idCopie: Long) : Avis
+    /**
+     * La note [idNote] a changé ici et ailleurs : elle garde le texte d'ici, l'autre texte est à
+     * l'abri dans la copie [idCopie]. L'écran demande ensuite laquelle garder (voir
+     * [Depot.garderVersionDuTelephone] et [Depot.garderVersionDuServeur]) ; sans réponse, les deux restent.
+     */
+    data class DeuxVersions(override val titre: String, val idNote: Long, val idCopie: Long) : Avis
 
     /** La note supprimée ici avait changé ailleurs (ou ne peut pas être supprimée) : elle est revenue. */
     data class SuppressionAnnulee(override val titre: String) : Avis
@@ -235,7 +239,7 @@ class Synchronisation(
                     aEnvoyer = Depot.TOUT,
                 ),
             )
-            avis += Avis.DeuxVersions(vue.titre, copie.id)
+            avis += Avis.DeuxVersions(vue.titre, note.id, copie.id)
         }
         val reunie = depot.mettreAJour(note.id) { a ->
             if (a.etat != Etat.MODIFIEE) return@mettreAJour null
