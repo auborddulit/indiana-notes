@@ -6,3 +6,5 @@ local.properties
 .DS_Store
 captures/
 .kotlin/
+outils/tests-jvm/.gradle/
+outils/tests-jvm/build/
