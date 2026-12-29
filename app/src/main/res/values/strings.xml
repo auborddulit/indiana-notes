@@ -1,0 +1,194 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name" translatable="false">Indiana Notes</string>
+    <string name="nom_debut" translatable="false">"Indiana "</string>
+    <string name="nom_fin" translatable="false">Notes</string>
+    <string name="signature">It belongs in a notebook!</string>
+    <string name="partage_recu_libelle">New note</string>
+    <string name="titre_nouvelle_note">New note</string>
+    <string name="suffixe_autre_version">(other version)</string>
+    <string name="annuler">Cancel</string>
+    <string name="enregistrer">Save</string>
+
+    <string name="accueil_chercher">Search notes</string>
+    <string name="accueil_ecrire">Write</string>
+    <string name="accueil_voir_liste">Show as a list</string>
+    <string name="accueil_voir_tuiles">Show as tiles</string>
+    <string name="filtre_toutes">All</string>
+    <string name="filtre_favoris">Favourites</string>
+    <string name="groupe_favoris">Favourites</string>
+    <string name="groupe_autres">Other notes</string>
+    <string name="periode_aujourdhui">Today</string>
+    <string name="periode_semaine">This week</string>
+    <string name="periode_mois">This month</string>
+    <string name="periode_anciennes">Older</string>
+    <string name="vide_titre">Nothing to see here, for now</string>
+    <string name="vide_phrase">Write your first note: an idea, a shopping list, a reminder.</string>
+    <string name="vide_phrase_filtre">No note matches this filter.</string>
+    <string name="vide_ecrire">Write a note</string>
+    <string name="cases_cochees">%1$d of %2$d checked</string>
+
+    <string name="date_hier">yesterday</string>
+    <string name="date_aujourdhui_a">today, %1$s</string>
+    <string name="date_modifiee_aujourdhui">Edited today at %1$s</string>
+    <string name="date_modifiee_hier">Edited yesterday at %1$s</string>
+    <string name="date_modifiee_le">Edited on %1$s</string>
+    <string name="synchro_jamais">never</string>
+    <string name="synchro_a_l_instant">just now</string>
+    <string name="synchro_il_y_a_min">%1$d min ago</string>
+    <string name="synchro_il_y_a_h">%1$d h ago</string>
+    <string name="synchro_le" translatable="false">%1$s</string>
+
+    <string name="etat_pas_de_reseau">No network</string>
+    <string name="etat_attente_wifi">Waiting for Wi-Fi</string>
+    <string name="etat_injoignable">Can’t reach your server</string>
+    <string name="etat_refuse">Your server refuses the connection</string>
+    <string name="etat_sans_notes">The Notes app is missing on your server</string>
+    <string name="etat_maintenance">Your server is under maintenance</string>
+    <string name="etat_plein">Your server is out of space</string>
+    <string name="etat_serveur">Your server has a problem</string>
+    <string name="etat_modifiables">You can still edit your notes</string>
+    <string name="etat_synchronise">synced %1$s</string>
+    <string name="etat_reessayer">Retry</string>
+    <string name="etat_se_reconnecter">Sign in again</string>
+
+    <string name="note_plus_d_actions">More actions</string>
+    <string name="note_mettre_favori">Add to favourites</string>
+    <string name="note_retirer_favori">Remove from favourites</string>
+    <string name="note_changer_categorie">Change category</string>
+    <string name="note_partager">Share the text</string>
+    <string name="note_selectionner">Select several notes</string>
+    <string name="note_supprimer">Delete</string>
+    <string name="selection_fermer">Stop selecting</string>
+    <string name="bandeau_note_supprimee">Note deleted</string>
+    <string name="bandeau_notes_supprimees">%1$d notes deleted</string>
+    <string name="bandeau_annuler">Undo</string>
+    <string name="avis_deux_versions">“%1$s” was changed here and elsewhere: both versions are kept.</string>
+    <string name="avis_suppression_annulee">“%1$s” was changed elsewhere: it was not deleted.</string>
+    <string name="avis_lecture_seule">“%1$s” is now read-only: your changes are in a copy.</string>
+
+    <string name="recherche_effacer">Clear the search</string>
+    <string name="recherche_rien">None of these?</string>
+    <string name="recherche_creer">Create the note “%1$s”</string>
+    <string name="tri_recentes">Newest first</string>
+    <string name="tri_anciennes">Oldest first</string>
+    <string name="tri_alphabetique">From A to Z</string>
+    <string name="tri_changer">Change the order</string>
+
+    <string name="categorie_titre">Category</string>
+    <string name="categorie_aucune">None</string>
+    <string name="categorie_sans">No category</string>
+    <string name="categorie_actuelle">Current category</string>
+    <string name="categorie_modifier">Edit the category %1$s</string>
+    <string name="categorie_nouvelle">New category</string>
+    <string name="categorie_nom">Name</string>
+    <string name="categorie_nom_exemple">Recipes</string>
+    <string name="categorie_couleur">Colour</string>
+    <string name="couleur_aucune">None</string>
+    <string name="categorie_exemple_titre">Sourdough bread</string>
+    <string name="categorie_exemple_texte">Sourdough bread\n500 g of flour, 350 g of water, 100 g of starter, 10 g of salt.</string>
+
+    <string name="connexion_phrase">Indiana Notes keeps your notes on your Nextcloud server. Enter its address to get started.</string>
+    <string name="connexion_adresse">Server address</string>
+    <string name="connexion_exemple">https://cloud.example.org</string>
+    <string name="connexion_bouton">Sign in</string>
+    <string name="connexion_en_cours">Connecting…</string>
+    <string name="connexion_aide">Your server’s sign-in page will open in the browser. The app does not keep your password.</string>
+    <string name="connexion_attente">Finish signing in on your server’s page in the browser, then come back here.</string>
+    <string name="connexion_verification">Almost there: checking the Notes app on your server…</string>
+    <string name="connexion_rouvrir">Open the page again</string>
+    <string name="connexion_erreur_introuvable">No server found at this address. Check the address and your network.</string>
+    <string name="connexion_erreur_pas_nextcloud">This address does not answer like a Nextcloud server.</string>
+    <string name="connexion_erreur_sans_notes">The Notes app is not installed on this server. Ask whoever runs it to add it.</string>
+    <string name="connexion_erreur_refuse">The server refused the connection. Try again.</string>
+    <string name="verrou_titre">Unlock Indiana Notes</string>
+    <string name="verrou_phrase">Your notes are locked.</string>
+    <string name="verrou_bouton">Unlock</string>
+
+    <string name="editeur_enregistre">Saved</string>
+    <string name="editeur_enregistrement">Saving…</string>
+    <string name="editeur_hors_ligne">Offline</string>
+    <string name="editeur_lecture_seule">Read-only</string>
+    <string name="editeur_mode_markdown">Markdown mode</string>
+    <string name="editeur_terminer">Done</string>
+    <string name="editeur_modifier_markdown">Edit as Markdown</string>
+    <string name="editeur_revenir_riche">Back to rich text</string>
+    <string name="editeur_lettres_aa" translatable="false">Aa</string>
+    <string name="editeur_style_paragraphe">Paragraph style</string>
+    <string name="editeur_titre">Heading</string>
+    <string name="editeur_sous_titre">Subheading</string>
+    <string name="editeur_texte">Text</string>
+    <string name="editeur_puces">Bulleted list</string>
+    <string name="editeur_case">Checkbox</string>
+    <string name="editeur_citation">Quote</string>
+    <string name="editeur_bloc_de_code">Code block</string>
+    <string name="editeur_annuler">Undo</string>
+    <string name="editeur_retablir">Redo</string>
+    <string name="editeur_lettre_gras">B</string>
+    <string name="editeur_lettre_italique" translatable="false">I</string>
+    <string name="editeur_gras">Bold</string>
+    <string name="editeur_italique">Italic</string>
+    <string name="editeur_lien">Link</string>
+    <string name="editeur_code" translatable="false">Code</string>
+    <string name="editeur_actif">on</string>
+    <string name="editeur_couper">Cut</string>
+    <string name="editeur_copier">Copy</string>
+    <string name="editeur_coller">Paste</string>
+    <string name="editeur_tout">Select all</string>
+    <string name="editeur_case_cochee">checked</string>
+    <string name="editeur_case_pas_cochee">not checked</string>
+    <string name="lien_titre">Link</string>
+    <string name="lien_adresse">Address</string>
+    <string name="lien_exemple">https://example.org</string>
+    <string name="lien_retirer">Remove the link</string>
+    <string name="lien_modifier">Edit</string>
+    <string name="lien_ouvrir">Open</string>
+
+    <string name="reglages_compte">Account</string>
+    <string name="reglages_serveur">Nextcloud server</string>
+    <string name="reglages_connecte">%1$s · signed in as %2$s</string>
+    <string name="reglages_deconnecter">Sign out</string>
+    <string name="reglages_notes" translatable="false">Notes</string>
+    <string name="reglages_wifi">Sync on Wi-Fi only</string>
+    <string name="reglages_wifi_aide">Without Wi-Fi, your notes stay on the phone in the meantime.</string>
+    <string name="reglages_verrou">Lock the app</string>
+    <string name="reglages_verrou_aide">Asks for the phone’s code or fingerprint when opening.</string>
+    <string name="reglages_verrou_impossible">Your phone has no code or fingerprint: set one in the phone’s settings first.</string>
+    <string name="reglages_taille">Text size</string>
+    <string name="reglages_taille_petit">Small</string>
+    <string name="reglages_taille_normal" translatable="false">Normal</string>
+    <string name="reglages_taille_grand">Large</string>
+    <string name="reglages_pied" translatable="false">%1$s %2$s · %3$s</string>
+    <string name="langue_francais" translatable="false">Français</string>
+    <string name="langue_anglais" translatable="false">English</string>
+    <string name="langue_aide">“System” follows your phone’s language.</string>
+    <string name="deconnexion_titre">Sign out?</string>
+    <string name="deconnexion_texte">Your notes will be erased from this phone. They stay on your Nextcloud server.</string>
+
+    <string name="apropos_version" translatable="false">Version %1$s</string>
+    <string name="apropos_envoi_notes">Your notes go to your Nextcloud server</string>
+    <string name="apropos_envoi_notes_detail">To sync them between your devices.</string>
+    <string name="apropos_envoi_notes_detail_hote">%1$s, to sync them between your devices.</string>
+    <string name="apropos_envoi_rien">Nothing else leaves the phone</string>
+    <string name="apropos_envoi_rien_detail">No statistics, no ads.</string>
+    <string name="apropos_licence_source_auteur">License, source code, author</string>
+    <string name="apropos_bibliotheques_titre">Libraries used</string>
+    <string name="apropos_bibliotheques_voir">See the libraries and their licenses</string>
+    <string name="apropos_credits">Credits</string>
+    <string name="apropos_credit_notes">Based on Nextcloud Notes for Android (GPL-3.0) and its contributors.</string>
+    <string name="apropos_credit_style">Icon in the Arcticons style. Outfit font for the name.</string>
+    <string name="nouveautes_vide">Nothing to show yet.</string>
+
+    <plurals name="nombre_notes">
+        <item quantity="one">%1$d note</item>
+        <item quantity="other">%1$d notes</item>
+    </plurals>
+    <plurals name="cases_autres">
+        <item quantity="one">+ %1$d more</item>
+        <item quantity="other">+ %1$d more</item>
+    </plurals>
+    <plurals name="deconnexion_en_attente">
+        <item quantity="one">Careful: %1$d change has not been sent yet and will be lost.</item>
+        <item quantity="other">Careful: %1$d changes have not been sent yet and will be lost.</item>
+    </plurals>
+</resources>
