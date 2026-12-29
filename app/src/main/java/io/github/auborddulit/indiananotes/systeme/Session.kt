@@ -30,8 +30,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.async
-import kotlinx.coroutines.cancel
+import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -41,10 +40,13 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.job
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 
 /** Le compte connecté, sans son mot de passe (lui ne sort pas de la [Session]). */
 data class Compte(val serveur: String, val utilisateur: String) {
@@ -99,7 +101,6 @@ class Session internal constructor(
     private val base: Base,
     private val http: Http,
     val reseau: StateFlow<EtatReseau>,
-    private val planification: Planification,
     private val io: CoroutineDispatcher = Dispatchers.IO,
     private val principal: CoroutineDispatcher = Dispatchers.Main,
     private val horloge: () -> Long = { System.currentTimeMillis() },
@@ -108,7 +109,7 @@ class Session internal constructor(
 ) {
     constructor(context: Context, reglages: Reglages) : this(
         context.applicationContext, reglages, Coffre(context), Base(context), HttpJava(AGENT),
-        Reseau(context).etat, PlanificationAndroid(context),
+        Reseau(context).etat,
     )
 
     private val contexte = contexte.applicationContext
@@ -139,7 +140,6 @@ class Session internal constructor(
     private val verrou = Mutex()
     private val enFile = AtomicBoolean(false)
     private var travailConnexion: Job? = null
-    @Volatile private var prevuA = 0L
 
     private val wifiSeulement: Boolean get() = reglages.valeurs.value.wifiSeulement
 
@@ -163,7 +163,6 @@ class Session internal constructor(
         portee.launch {
             depot.notes.collectLatest {
                 if (identifiants != null && depot.enAttente() > 0) {
-                    prevoir()
                     delay(pauseChangement)
                     synchroniser()
                 }
@@ -178,18 +177,6 @@ class Session internal constructor(
                 val maintenant = reseauUtilisable(r)
                 if (maintenant && !utilisable) synchroniser()
                 utilisable = maintenant
-            }
-        }
-        // Les réveils en arrière-plan suivent le réglage « seulement en Wi-Fi ».
-        portee.launch {
-            reglages.valeurs.map { it.wifiSeulement }.distinctUntilChanged().collect { wifi ->
-                if (identifiants != null) {
-                    planification.periodique(wifi)
-                    if (depot.enAttente() > 0) {
-                        planification.bientot(wifi)
-                        prevuA = horloge() + DELAI_FILET
-                    }
-                }
             }
         }
         // Une connexion commencée avant que l'app soit fermée : on continue d'attendre la réponse du serveur.
@@ -211,13 +198,6 @@ class Session internal constructor(
         if (identifiants == null) return
         // Une synchronisation en cours et une en attente suffisent : les demandes en plus n'ajouteraient rien.
         if (enFile.compareAndSet(false, true)) portee.launch { executer() }
-    }
-
-    /** Pour le réveil en arrière-plan : synchronise et attend la fin. Vrai = réussi, ou rien à faire. */
-    suspend fun synchroniserEnArrierePlan(): Boolean {
-        if (identifiants == null) return true
-        // Lancé ici et pas dans le travail d'Android : s'il est interrompu, la synchronisation finit proprement.
-        return portee.async { executer() }.await()
     }
 
     private suspend fun executer(): Boolean = verrou.withLock {
@@ -250,15 +230,6 @@ class Session internal constructor(
         if (rapport.avis.isNotEmpty()) _avis.update { it + rapport.avis }
         _synchro.update { it.copy(enCours = false, erreur = rapport.erreur, derniereReussie = depot.suivi.value.derniereSynchro) }
         rapport.reussi
-    }
-
-    /** Filet de sécurité : si l'app est fermée avant d'avoir synchronisé, Android le fera dès qu'il y a du réseau. */
-    private fun prevoir() {
-        val maintenant = horloge()
-        // Un réveil déjà prévu et pas encore parti verra aussi ce changement.
-        if (maintenant < prevuA - MARGE_FILET) return
-        prevuA = maintenant + DELAI_FILET
-        planification.bientot(wifiSeulement)
     }
 
     /** Les [lus] ont été montrés à l'utilisateur. */
@@ -375,7 +346,6 @@ class Session internal constructor(
             _compte.value = Compte(ident.serveur, ident.utilisateur)
         }
         _connexion.value = EtatConnexion.Repos
-        planification.periodique(wifiSeulement)
         synchroniser()
     }
 
@@ -398,14 +368,17 @@ class Session internal constructor(
                 _connexion.value = EtatConnexion.Repos
                 _compte.value = null
             }
-            planification.arreter()
             withContext(principal) { fini() }
         }
     }
 
-    /** Arrête tout travail de fond de cette session (sert aux essais, qui en créent plusieurs). */
+    /**
+     * Arrête tout travail de fond de cette session et attend qu'il soit vraiment fini (sert aux
+     * essais, qui en créent plusieurs sur la même base : une synchronisation encore en route
+     * écrirait dans la base pendant que la session suivante la relit).
+     */
     internal fun arreter() {
-        portee.cancel()
+        runBlocking { withTimeoutOrNull(10_000) { portee.coroutineContext.job.cancelAndJoin() } }
     }
 
     internal companion object {
@@ -420,8 +393,5 @@ class Session internal constructor(
         /** Le serveur garde une demande de connexion 20 minutes. */
         const val DUREE_DEMANDE = 20 * 60 * 1000L
         const val ESSAIS_VERIFICATION = 3
-
-        const val DELAI_FILET = TravailSynchro.DELAI_BIENTOT * 1000
-        const val MARGE_FILET = 2_000L
     }
 }

@@ -39,14 +39,6 @@ import org.robolectric.annotation.Config
 @Config(application = Application::class)
 class SessionTest {
 
-    private class FaussePlanification : Planification {
-        val appels = ArrayList<String>()
-        @Synchronized override fun periodique(wifiSeulement: Boolean) { appels += "periodique:$wifiSeulement" }
-        @Synchronized override fun bientot(wifiSeulement: Boolean) { appels += "bientot:$wifiSeulement" }
-        @Synchronized override fun arreter() { appels += "arreter" }
-        @Synchronized fun liste(): List<String> = appels.toList()
-    }
-
     private val contexte: Context = ApplicationProvider.getApplicationContext()
     private val serveur = FauxServeur()
 
@@ -57,7 +49,6 @@ class SessionTest {
     private val chiffre = ChiffreDEssai()
     private val prefsCoffre = contexte.getSharedPreferences("coffre", Context.MODE_PRIVATE)
     private val reseau = MutableStateFlow(EtatReseau(connecte = true, wifi = true))
-    private val planification = FaussePlanification()
     private lateinit var reglages: Reglages
     private val sessions = ArrayList<Pair<Session, Base>>()
 
@@ -76,7 +67,7 @@ class SessionTest {
         sessions.clear()
         val base = Base(contexte)
         val session = Session(
-            contexte, reglages, Coffre(prefsCoffre, chiffre), base, http, reseau, planification,
+            contexte, reglages, Coffre(prefsCoffre, chiffre), base, http, reseau,
             principal = Dispatchers.Unconfined, pauseSondage = 20, pauseChangement = pauseChangement,
         )
         sessions += session to base
@@ -134,10 +125,9 @@ class SessionTest {
         s.depot.notes.attendre { it.size == 1 }
         assertEquals("Courses", s.depot.notes.value.single().titre)
         s.synchro.attendre { it.derniereReussie > 0 && !it.enCours && it.erreur == null }
-        // Le compte est gardé pour le lancement suivant, et les réveils en arrière-plan sont prévus.
+        // Le compte est gardé pour le lancement suivant.
         assertEquals(Identifiants(serveur.base, serveur.utilisateur, serveur.motDePasse), Coffre(prefsCoffre, chiffre).compte())
         assertNull(Coffre(prefsCoffre, chiffre).demande())
-        assertTrue("periodique:false" in planification.liste())
     }
 
     @Test fun `une adresse impossible est refusee sans appeler le reseau`() {
@@ -221,7 +211,6 @@ class SessionTest {
         attendreQue { surServeur { notes.values.any { it.contenu == "Idées\npour le potager" } } }
         s.depot.notes.attendre { liste -> liste.single { it.id == note.id }.etat == Etat.PROPRE }
         assertEquals(0, s.depot.enAttente())
-        assertTrue("bientot:false" in planification.liste())
     }
 
     @Test fun `plusieurs changements rapproches partent ensemble`() {
@@ -233,7 +222,6 @@ class SessionTest {
         // Une seule création, avec le dernier texte : rien n'est parti à chaque frappe.
         assertEquals(1, surServeur { compter("POST", "/notes") + compter("PUT") } - avant)
         assertEquals("un4", surServeur { notes.values.single().contenu })
-        assertEquals(1, planification.liste().count { it.startsWith("bientot") })
     }
 
     @Test fun `sans reseau rien ne part puis tout part au retour du reseau`() {
@@ -258,7 +246,6 @@ class SessionTest {
         reseau.value = EtatReseau(connecte = true, wifi = false)
         reglages.changer { it.copy(wifiSeulement = true) }
         s.synchro.attendre { it.attenteWifi }
-        attendreQue { "periodique:true" in planification.liste() }
         val avant = surServeur { requetes.size }
         s.depot.creer("en attente du Wi-Fi")
         s.synchroniser()
@@ -266,8 +253,6 @@ class SessionTest {
         assertEquals(avant, surServeur { requetes.size })
         assertTrue(s.synchro.value.attenteWifi)
         assertNull(s.synchro.value.erreur)
-        assertTrue("bientot:true" in planification.liste())
-        assertFalse(runBlocking { s.synchroniserEnArrierePlan() })
 
         reseau.value = EtatReseau(connecte = true, wifi = true)
         s.depot.notes.attendre { liste -> liste.single().etat == Etat.PROPRE }
@@ -351,14 +336,15 @@ class SessionTest {
         assertTrue(s.avis.value.isEmpty())
     }
 
-    @Test fun `le reveil en arriere-plan synchronise et dit si c est reussi`() {
+    @Test fun `une panne du serveur se dit et la synchronisation suivante repart`() {
         val s = connectee()
-        surServeur { ajouter("Arrivée pendant que l'app dormait") }
-        assertTrue(runBlocking { s.synchroniserEnArrierePlan() })
-        assertEquals(1, s.depot.notes.value.size)
         surServeur { panne = true }
-        assertFalse(runBlocking { s.synchroniserEnArrierePlan() })
-        assertEquals(ErreurSync.HORS_LIGNE, s.synchro.value.erreur)
+        s.synchroniser()
+        s.synchro.attendre { it.erreur == ErreurSync.HORS_LIGNE && !it.enCours }
+        surServeur { panne = false; ajouter("Arrivée pendant la panne") }
+        s.synchroniser()
+        s.depot.notes.attendre { it.size == 1 }
+        s.synchro.attendre { it.erreur == null && !it.enCours }
     }
 
     @Test fun `une suppression dont le bandeau n a pas eu le temps de partir est confirmee au lancement suivant`() {
@@ -389,7 +375,6 @@ class SessionTest {
         assertNull(Coffre(prefsCoffre, chiffre).compte())
         assertTrue(prefsCoffre.all.isEmpty())
         attendreQue { surServeur { motDePasseRetire } }
-        assertEquals("arreter", planification.liste().last())
         assertTrue(Reglages(contexte).valeurs.value.vueListe)
         assertEquals(1, Reglages(contexte).valeurs.value.couleurs.size)
         // Au lancement suivant : toujours rien.
