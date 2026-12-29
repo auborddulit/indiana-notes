@@ -227,6 +227,7 @@ fun Appli(
                             } else {
                                 val note = ouverte.id?.let { id -> notes.firstOrNull { it.id == id && it.visible } }
                                 fun enregistrer(contenu: String): Long? {
+                                onFicheCategorie = { nom -> fiche = nom },
                                     val id = ouverte.id
                                     // Une nouvelle note vide n'est pas gardée ; une note disparue entre-temps est recréée plutôt que perdue.
                                     val gardee = if (id != null) depot.changerContenu(id, contenu) else null

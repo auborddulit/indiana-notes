@@ -72,6 +72,7 @@ import kotlinx.coroutines.flow.first
 
 /** Ce que l'accueil demande à l'app de faire. */
 class ActionsAccueil(
+    val onFicheCategorie: (categorie: String) -> Unit = {},
     val onVue: (liste: Boolean) -> Unit = {},
     val onReglages: () -> Unit = {},
     val onRecherche: () -> Unit = {},
@@ -155,7 +156,7 @@ fun EcranAccueil(
             }
             BarreChercher(actions.onRecherche)
             Espace(8)
-            Filtres(filtre, categories, prefs.couleurs, { cleFiltre = it.cle() })
+            Filtres(filtre, categories, prefs.couleurs, { cleFiltre = it.cle() }, onAppuiLong = actions.onFicheCategorie)
             PullToRefreshBox(isRefreshing = tire, onRefresh = { tire = true; actions.onSynchroniser() }, modifier = Modifier.weight(1f)) {
                 if (montrees.isEmpty()) {
                     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {

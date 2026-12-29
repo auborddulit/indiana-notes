@@ -4,6 +4,7 @@ import android.text.format.DateFormat
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -48,6 +49,7 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
@@ -122,9 +124,16 @@ sealed interface Filtre {
     }
 }
 
-/** Les filtres en pastilles, qui défilent de côté : « Toutes », « Favoris », puis une pastille par catégorie. */
+/**
+ * Les filtres en pastilles, qui défilent de côté : « Toutes », « Favoris », puis une pastille par catégorie.
+ *
+ * @param onAppuiLong un appui long sur la pastille d'une catégorie (pour ouvrir sa fiche) ; null = pas d'appui long
+ */
 @Composable
-fun Filtres(filtre: Filtre, categories: List<String>, couleurs: Map<String, Accent>, onFiltre: (Filtre) -> Unit, modifier: Modifier = Modifier) {
+fun Filtres(
+    filtre: Filtre, categories: List<String>, couleurs: Map<String, Accent>, onFiltre: (Filtre) -> Unit, modifier: Modifier = Modifier,
+    onAppuiLong: ((categorie: String) -> Unit)? = null,
+) {
     Row(
         modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp).selectableGroup(),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -133,18 +142,28 @@ fun Filtres(filtre: Filtre, categories: List<String>, couleurs: Map<String, Acce
         PastilleFiltre(stringResource(R.string.filtre_favoris), filtre == Filtre.Favoris, null) { onFiltre(Filtre.Favoris) }
         categories.forEach { nom ->
             val f = Filtre.Categorie(nom)
-            PastilleFiltre(nom, filtre == f, teintesDe(nom, couleurs)?.accent) { onFiltre(if (filtre == f) Filtre.Toutes else f) }
+            PastilleFiltre(
+                nom, filtre == f, teintesDe(nom, couleurs)?.accent,
+                onAppuiLong = onAppuiLong?.let { { it(nom) } }, libelleAppuiLong = stringResource(R.string.categorie_modifier, nom),
+            ) { onFiltre(if (filtre == f) Filtre.Toutes else f) }
         }
     }
 }
 
 @Composable
-private fun PastilleFiltre(texte: String, choisie: Boolean, point: Color?, onClick: () -> Unit) {
+private fun PastilleFiltre(
+    texte: String, choisie: Boolean, point: Color?, onAppuiLong: (() -> Unit)? = null, libelleAppuiLong: String? = null, onClick: () -> Unit,
+) {
     val c = Kit.couleurs
+    val source = remember { MutableInteractionSource() }
     // 48 dp de zone d'appui autour d'une pastille de 40 dp.
     Box(
-        Modifier.heightIn(min = 48.dp)
-            .selectable(selected = choisie, role = Role.Tab, interactionSource = remember { MutableInteractionSource() }, indication = null, onClick = onClick),
+        Modifier.heightIn(min = 48.dp).then(
+            if (onAppuiLong == null) Modifier.selectable(selected = choisie, role = Role.Tab, interactionSource = source, indication = null, onClick = onClick)
+            else Modifier.semantics { selected = choisie }.combinedClickable(
+                interactionSource = source, indication = null, role = Role.Tab, onLongClickLabel = libelleAppuiLong, onLongClick = onAppuiLong, onClick = onClick,
+            ),
+        ),
         contentAlignment = Alignment.Center,
     ) {
         Row(
