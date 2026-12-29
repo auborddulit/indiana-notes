@@ -1,0 +1,731 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Indiana Notes : prototype de l'éditeur</title>
+<meta name="claude:search" content="Prototype interactif de l'éditeur de notes Indiana Notes. On y écrit une note en texte riche, sans aucun symbole visible : un bouton Aa choisit Titre, Sous-titre ou Texte, et une bulle au-dessus du texte sélectionné propose gras, italique, lien et code. Un mode Markdown, ouvert depuis le menu de la note, montre les mêmes notes avec leurs symboles grisés. Éditeur de notes mobile, clair ou sombre, façon Keep ou Apple Notes.">
+<style>
+:root{--bg:#FFFFFF;--ink:#14181A;--soft:#566064;--muted:#566064;--line:#DFE3E1;--code:#F3F3F3;--accent:#0F6E66;--accent-bg:#DDEDEB;--on-accent-bg:#0F6E66;--sel:#CFE6E3;--shadow:0 10px 28px rgba(20,24,26,.18)}
+@media (prefers-color-scheme:dark){:root{--bg:#000000;--ink:#ECEFEE;--soft:#A3ADB0;--muted:#A3ADB0;--line:#2A3134;--code:#161616;--accent:#4FD1C1;--accent-bg:#12332F;--on-accent-bg:#4FD1C1;--sel:#1C4A45;--shadow:0 10px 28px rgba(0,0,0,.6)}}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:Roboto,system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-text-size-adjust:100%}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0;padding:0}
+button:focus-visible,input:focus-visible,[contenteditable]:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.app{max-width:560px;margin:0 auto;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}
+.pop{position:fixed;z-index:20;background:var(--bg);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:6px;display:none}
+.pop.open{display:flex}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+
+<style>
+.top{position:sticky;top:0;z-index:5;background:var(--bg);display:flex;align-items:center;gap:8px;height:56px;padding:0 8px 0 16px;border-bottom:1px solid var(--line)}
+.status{flex:1;min-width:0;display:flex;align-items:center;gap:6px;font-size:13px;color:var(--muted);white-space:nowrap}
+.mdflag{display:none;align-items:center;gap:8px;font-size:13px;font-weight:600;color:var(--on-accent-bg);background:var(--accent-bg);border-radius:18px;padding:0 4px 0 14px;height:36px;white-space:nowrap}
+.mdflag button{height:28px;padding:0 12px;border-radius:14px;background:var(--bg);color:var(--ink);font-size:13px;font-weight:600}
+.is-md .mdflag{display:flex}
+.icon{width:44px;height:44px;border-radius:22px;display:flex;align-items:center;justify-content:center}
+.icon:hover{background:var(--code)}
+#moreMenu{flex-direction:column;min-width:250px}
+.mi{height:48px;padding:0 14px;border-radius:12px;text-align:left;font-size:15px}
+.mi:hover{background:var(--code)}
+.sample{margin:0;padding:10px 24px 0;font-size:12px;color:var(--muted)}
+</style>
+<header class="top">
+  <div class="status" role="status" aria-live="polite">
+    <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
+    <span id="statusText">Enregistré</span>
+  </div>
+  <div class="mdflag"><span>Mode Markdown</span><button id="btnDone">Terminer</button></div>
+  <button class="icon" id="btnMore" aria-label="Plus d'actions" aria-haspopup="true" aria-expanded="false">
+    <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="12" cy="19" r="1.8"/></svg>
+  </button>
+</header>
+<div class="pop" id="moreMenu" role="menu">
+  <button class="mi" role="menuitem" id="miMode">Modifier en Markdown</button>
+  <button class="mi" role="menuitem" id="miReset">Recharger la note d'exemple</button>
+</div>
+<p class="sample">Prototype · le contenu est un exemple, modifie-le librement.</p>
+
+<style>
+#ed{flex:1;padding:12px 24px 150px;font-size:17px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere;outline:none;caret-color:var(--accent)}
+#ed ::selection{background:var(--sel)}
+.ln{position:relative;min-height:1.6em}
+#ed>.p:first-child{font-size:1.55em;font-weight:700;line-height:1.3;margin-bottom:.3em}
+.h1{font-size:1.45em;font-weight:700;line-height:1.3;margin-top:.7em}
+.h2{font-size:1.2em;font-weight:700;line-height:1.35;margin-top:.7em}
+.h3{font-size:1.05em;font-weight:700;margin-top:.6em}
+.quote{border-left:3px solid var(--muted);padding-left:14px;color:var(--soft);font-style:italic}
+.task.done{color:var(--muted);text-decoration:line-through}
+.code,.fence{font-family:ui-monospace,"Roboto Mono",Menlo,Consolas,monospace;font-size:.86em;background:var(--code);padding:0 14px}
+#ed a,.t-a{color:var(--accent);text-decoration:underline}
+#ed code,code.t-code{font-family:ui-monospace,"Roboto Mono",Menlo,Consolas,monospace;font-size:.88em;background:var(--code);border-radius:6px;padding:2px 6px}
+/* texte riche : aucun symbole, des puces et des cases dessinées */
+.rich .ul,.rich .task,.rich .ol{padding-left:30px}
+.rich .ul::before{content:"•";position:absolute;left:10px;color:var(--soft)}
+.rich .ol::before{content:attr(data-num) ".";position:absolute;left:4px;color:var(--muted)}
+.rich .task::before{content:"";position:absolute;left:2px;top:.28em;width:20px;height:20px;border:2px solid var(--muted);border-radius:6px;cursor:pointer}
+.rich .task.done::before{border-color:var(--accent);background:var(--accent) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center/14px no-repeat}
+.rich .code{border-radius:12px;padding:10px 14px;margin:8px 0}
+/* mode Markdown : les symboles restent visibles, en gris */
+.mk,.num{color:var(--muted);font-weight:400;font-style:normal;text-decoration:none}
+.md .fence{color:var(--muted)}
+.md .fence.open{border-radius:12px 12px 0 0;margin-top:8px;padding-top:6px}.md .fence.close{border-radius:0 0 12px 12px;margin-bottom:8px;padding-bottom:6px}
+.t-b{font-weight:700}.t-i{font-style:italic}.t-s{text-decoration:line-through}
+</style>
+<div id="ed" class="rich" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Contenu de la note" spellcheck="true" autocapitalize="sentences"></div>
+
+<style>
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--bg);border-top:1px solid var(--line)}
+.bar-in{max-width:560px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:2px;padding:4px 8px}
+.tb{flex:0 0 44px;width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:600}
+.tb:hover{background:var(--code)}.tb.act{background:var(--accent-bg);color:var(--on-accent-bg)}
+.tb:disabled{color:var(--muted);opacity:.5;cursor:default}
+.sep{flex:0 0 1px;height:24px;background:var(--line)}
+#aaMenu{flex-direction:column;width:232px}
+#aaMenu button{display:flex;align-items:center;justify-content:space-between;padding:0 14px;border-radius:12px;text-align:left}
+#aaMenu button:hover{background:var(--code)}
+#aaMenu button[aria-checked="true"]{background:var(--accent-bg);color:var(--on-accent-bg)}
+#aaMenu svg{visibility:hidden}#aaMenu button[aria-checked="true"] svg{visibility:visible}
+#bub{align-items:center;gap:2px;padding:4px;border-radius:14px}
+#bub .tb{flex:0 0 44px}
+#bubLink{display:none;align-items:center;gap:6px;padding:0 4px}
+#bub.link #bubBtns{display:none}#bub.link #bubLink{display:flex}
+#bubBtns{display:flex;gap:2px}
+#linkUrl{width:200px;height:40px;border:1px solid var(--line);border-radius:10px;padding:0 10px;font-size:15px;background:var(--bg)}
+#linkOk{height:40px;padding:0 14px;border-radius:10px;background:var(--accent);color:var(--bg);font-size:14px;font-weight:600}
+</style>
+<div class="pop" id="bub" role="toolbar" aria-label="Style du texte sélectionné">
+  <div id="bubBtns">
+    <button class="tb" data-a="b" aria-label="Gras" title="Gras" style="font-weight:800">G</button>
+    <button class="tb" data-a="i" aria-label="Italique" title="Italique" style="font-style:italic;font-weight:500">I</button>
+    <button class="tb" data-a="link" aria-label="Lien" title="Lien"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg></button>
+    <button class="tb" data-a="icode" aria-label="Code" title="Code"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 7l-5 5 5 5M15 7l5 5-5 5"/></svg></button>
+  </div>
+  <form id="bubLink" novalidate><label for="linkUrl" style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)">Adresse du lien</label><input id="linkUrl" type="url" inputmode="url" placeholder="https://…" autocomplete="off"><button id="linkOk" type="submit">OK</button></form>
+</div>
+<div class="pop" id="aaMenu" role="menu" aria-label="Style du paragraphe">
+  <button role="menuitemradio" data-k="h1" style="height:52px;font-size:24px;font-weight:700">Titre<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>
+  <button role="menuitemradio" data-k="h2" style="height:48px;font-size:19px;font-weight:700">Sous-titre<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>
+  <button role="menuitemradio" data-k="p" style="height:44px;font-size:16px">Texte<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>
+</div>
+<div class="bar" id="bar">
+  <div class="bar-in" role="toolbar" aria-label="Mise en forme">
+    <button class="tb" data-a="aa" id="btnAa" aria-label="Style du paragraphe" aria-haspopup="true" aria-expanded="false" title="Titre, sous-titre ou texte">Aa</button>
+    <button class="tb" data-a="ul" aria-label="Liste à puces" title="Liste à puces"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1" fill="currentColor"/><circle cx="4.5" cy="12" r="1" fill="currentColor"/><circle cx="4.5" cy="18" r="1" fill="currentColor"/></svg></button>
+    <button class="tb" data-a="task" aria-label="Case à cocher" title="Case à cocher"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M8.5 12.5l2.5 2.5 4.5-5.5"/></svg></button>
+    <button class="tb" data-a="quote" aria-label="Citation" title="Citation"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 5v14M10 8h9M10 12h9M10 16h6"/></svg></button>
+    <button class="tb" data-a="code" aria-label="Bloc de code" title="Bloc de code"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 7l-5 5 5 5M15 7l5 5-5 5"/></svg></button>
+    <span class="sep" aria-hidden="true"></span>
+    <button class="tb" data-a="undo" id="btnUndo" aria-label="Annuler" title="Annuler"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 5L4 9l4 4"/><path d="M4 9h10a5 5 0 0 1 0 10h-3"/></svg></button>
+    <button class="tb" data-a="redo" id="btnRedo" aria-label="Rétablir" title="Rétablir"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 5l4 4-4 4"/><path d="M20 9H10a5 5 0 0 0 0 10h3"/></svg></button>
+  </div>
+</div>
+</div>
+
+<script>
+'use strict';
+const SAMPLE = [
+  'Idées pour le potager',
+  'Objectif : un potager **facile à entretenir**, arrosé *une fois* par semaine.',
+  '## À planter en mars',
+  '- [x] Tomates sous abri',
+  '- [x] Radis',
+  '- [ ] Petits pois',
+  '- [ ] Commander le paillage',
+  '## Conseils',
+  '> Pailler dès avril pour garder l\'humidité.',
+  '- Semer en lignes espacées de `30 cm`',
+  '- Suivre le [calendrier des semis](https://example.org/semis)',
+  '```',
+  'arrosage : 20 min',
+  'fréquence : 2 fois par semaine',
+  '```',
+  ''
+].join('\n');
+const KEY = 'indiana-notes-proto-v1';
+const $ = id => document.getElementById(id);
+const ed = $('ed'), app = document.querySelector('.app'), bar = $('bar'), bub = $('bub'), aaMenu = $('aaMenu'), moreMenu = $('moreMenu');
+const ZW = '\u200b', KINDS = ['p', 'h1', 'h2', 'h3', 'ul', 'ol', 'task', 'quote', 'code'];
+
+let mode = 'rich';            // 'rich' = texte riche, 'md' = mode Markdown
+let text = '';                // le fichier Markdown, toujours à jour
+let selS = 0, selE = 0;       // sélection du mode Markdown, en positions dans text
+let composing = false, rendering = false, linkRange = null;
+let tokens = [];
+let hist = [], hpos = -1, lastPush = 0, saveTimer = 0;
+
+/* ================= Analyse du Markdown (commune aux deux modes) ================= */
+function blocks(lines) {
+  const out = []; let code = false;
+  for (const l of lines) {
+    let m;
+    if (/^```/.test(l)) { out.push({ kind: 'fence', mk: 0, open: !code, info: l.slice(3) }); code = !code; }
+    else if (code) out.push({ kind: 'code', mk: 0 });
+    else if ((m = /^(#{1,3}) /.exec(l))) out.push({ kind: 'h' + m[1].length, mk: m[0].length });
+    else if ((m = /^(\s*)[-*] \[([ xX])\] /.exec(l))) out.push({ kind: 'task', mk: m[0].length, ind: m[1].length, done: m[2] !== ' ' });
+    else if ((m = /^(\s*)[-*] /.exec(l))) out.push({ kind: 'ul', mk: m[0].length, ind: m[1].length });
+    else if ((m = /^(\s*)(\d+)\. /.exec(l))) out.push({ kind: 'ol', mk: m[0].length, ind: m[1].length, num: +m[2] });
+    else if ((m = /^> ?/.exec(l))) out.push({ kind: 'quote', mk: m[0].length });
+    else out.push({ kind: 'p', mk: 0 });
+  }
+  return out;
+}
+const INLINE = /(\\[!-\/:-@\[-`{-~])|(`[^`]+`)|(\*\*(?=\S)(?:.*?\S)\*\*)|(~~(?=\S)(?:.*?\S)~~)|(\*(?=[^\s*])(?:[^*]*?[^\s*])\*)|(\[[^\]]+\]\([^)\s]*\))/;
+function span(cls, txt) { const s = document.createElement('span'); s.className = cls; s.textContent = txt; return s; }
+function safeUrl(u) { return /^(https?:|mailto:)/i.test(u) ? u : '#'; }
+
+/* rich = true : vrais éléments (b, i, code, a) sans symboles ; rich = false : symboles conservés en gris. */
+function inline(parent, str, base, rich) {
+  const re = new RegExp(INLINE.source, 'g'); let last = 0, m;
+  while ((m = re.exec(str))) {
+    if (m.index > last) parent.append(str.slice(last, m.index));
+    const full = m[0], s = base + m.index, e = s + full.length;
+    last = m.index + full.length;
+    if (m[1]) { if (rich) parent.append(full[1]); else parent.append(span('mk', '\\'), full[1]); continue; }
+    let type, o, c;
+    if (m[2]) { type = 'code'; o = 1; c = 1; }
+    else if (m[3]) { type = 'b'; o = 2; c = 2; }
+    else if (m[4]) { type = 's'; o = 2; c = 2; }
+    else if (m[5]) { type = 'i'; o = 1; c = 1; }
+    else { type = 'a'; o = 1; c = full.length - full.indexOf(']('); }
+    const inner = full.slice(o, full.length - c);
+    if (rich) {
+      const el = document.createElement(type);
+      if (type === 'code') el.textContent = inner;
+      else inline(el, inner, s + o, true);
+      if (type === 'a') { const url = full.slice(full.indexOf('](') + 2, -1); el.dataset.href = url; el.setAttribute('href', safeUrl(url)); }
+      parent.append(el);
+    } else {
+      const tok = span('tok', ''), body = document.createElement(type === 'code' ? 'code' : 'span'); body.className = 't-' + type;
+      if (type === 'code' || type === 'a') body.textContent = inner; else inline(body, inner, s + o, false);
+      tok.append(span('mk', full.slice(0, o)), body, span('mk', full.slice(full.length - c)));
+      tokens.push({ type, s, e });
+      parent.append(tok);
+    }
+  }
+  if (last < str.length) parent.append(str.slice(last));
+}
+
+/* ================= Mode texte riche : le DOM fait foi, on le traduit en Markdown ================= */
+function mkBlock(kind) { const d = document.createElement('div'); d.className = 'ln ' + kind; return d; }
+function kindOf(ln) { return KINDS.find(k => ln.classList.contains(k)) || 'p'; }
+function blockOf(node) { let n = node; while (n && n.parentNode !== ed) n = n.parentNode; return n && n.nodeType === 1 ? n : null; }
+function plain(ln) { return ln.textContent.split(ZW).join(''); }
+function fill(ln) { if (!ln.textContent) ln.replaceChildren(document.createElement('br')); }
+
+function buildRich(md) {
+  rendering = true;
+  const lines = md.split('\n'), bl = blocks(lines), frag = document.createDocumentFragment();
+  for (let i = 0; i < lines.length; i++) {
+    const b = bl[i];
+    if (b.kind === 'fence') {
+      const d = mkBlock('code'), body = [];
+      if (b.info) d.dataset.info = b.info;
+      for (i++; i < lines.length && bl[i].kind !== 'fence'; i++) body.push(lines[i]);
+      d.textContent = body.join('\n') + '\n';
+      frag.append(d); continue;
+    }
+    const d = mkBlock(b.kind);
+    if (b.done) d.classList.add('done');
+    if (b.kind === 'ol') d.dataset.num = b.num;
+    if (b.ind) { d.dataset.ind = b.ind; d.style.marginLeft = (b.ind * 10) + 'px'; }
+    inline(d, lines[i].slice(b.mk), 0, true); d.normalize(); fill(d);
+    frag.append(d);
+  }
+  ed.replaceChildren(frag);
+  rendering = false;
+}
+function esc(t) {
+  return t.split(ZW).join('').replace(/\u00a0/g, ' ').replace(/\\(?=[!-\/:-@\[-`{-~])/g, '\\\\').replace(/[*`\[]/g, '\\$&').replace(/~~/g, '\\~~');
+}
+function around(mark, inner) { const m = /^(\s*)([\s\S]*?)(\s*)$/.exec(inner); return m[2] ? m[1] + mark + m[2] + mark + m[3] : inner; }
+function serInline(node) {
+  let out = '';
+  for (const n of node.childNodes) {
+    if (n.nodeType === 3) { out += esc(n.nodeValue.replace(/\n/g, ' ')); continue; }
+    if (n.nodeType !== 1 || n.nodeName === 'BR') continue;
+    const tag = n.nodeName;
+    if (tag === 'B' || tag === 'STRONG') out += around('**', serInline(n));
+    else if (tag === 'I' || tag === 'EM') out += around('*', serInline(n));
+    else if (tag === 'S' || tag === 'DEL' || tag === 'STRIKE') out += around('~~', serInline(n));
+    else if (tag === 'CODE') out += n.textContent ? '`' + n.textContent.split(ZW).join('') + '`' : '';
+    else if (tag === 'A') { const t = serInline(n); out += t ? '[' + t + '](' + (n.dataset.href || n.getAttribute('href') || '') + ')' : ''; }
+    else out += serInline(n);
+  }
+  return out;
+}
+function escStart(s) {
+  if (/^(#{1,6}\s|[-+]\s|>|```)/.test(s)) return '\\' + s;
+  return s.replace(/^(\d+)([.)]\s)/, '$1\\$2');
+}
+function serBlock(ln) {
+  const k = kindOf(ln);
+  if (k === 'code') return '```' + (ln.dataset.info || '') + '\n' + plain(ln).replace(/\n$/, '') + '\n```';
+  const body = escStart(serInline(ln)), ind = ' '.repeat(+ln.dataset.ind || 0);
+  if (k === 'h1') return '# ' + body; if (k === 'h2') return '## ' + body; if (k === 'h3') return '### ' + body;
+  if (k === 'ul') return ind + '- ' + body;
+  if (k === 'task') return ind + '- [' + (ln.classList.contains('done') ? 'x' : ' ') + '] ' + body;
+  if (k === 'ol') return ind + (ln.dataset.num || '1') + '. ' + body;
+  if (k === 'quote') return '> ' + body;
+  return body;
+}
+function serialize() {
+  const out = [];
+  for (const n of ed.childNodes) {
+    if (n.nodeType === 3) { if (n.nodeValue.split(ZW).join('')) out.push(escStart(esc(n.nodeValue))); }
+    else if (n.nodeName === 'BR') out.push('');
+    else if (n.nodeType === 1) out.push(n.classList.contains('ln') ? serBlock(n) : escStart(serInline(n)));
+  }
+  return out.length ? out.join('\n') : '';
+}
+/* Sélection du mode riche : numéro de bloc + position dans le texte du bloc. */
+function rOff(node, o) {
+  if (node === ed) return { b: Math.max(0, Math.min(o, ed.children.length - 1)), o: 0 };
+  const ln = blockOf(node); if (!ln) return null;
+  const r = document.createRange(); r.setStart(ln, 0); r.setEnd(node, o);
+  return { b: Array.prototype.indexOf.call(ed.children, ln), o: r.toString().split(ZW).join('').length };
+}
+function getRichSel() {
+  const sel = getSelection(); if (!sel.rangeCount || !ed.contains(sel.anchorNode)) return null;
+  const a = rOff(sel.anchorNode, sel.anchorOffset), f = rOff(sel.focusNode, sel.focusOffset);
+  return a && f ? { a, f } : null;
+}
+function rPoint(p) {
+  const ln = ed.children[Math.max(0, Math.min(p.b, ed.children.length - 1))]; if (!ln) return [ed, 0];
+  let rem = p.o; const w = document.createTreeWalker(ln, NodeFilter.SHOW_TEXT); let n, lastN = null;
+  while ((n = w.nextNode())) { const L = n.nodeValue.length; if (rem <= L) return [n, rem]; rem -= L; lastN = n; }
+  if (lastN) return [lastN, lastN.nodeValue.length];
+  return [ln, 0];
+}
+function setRichSel(s) {
+  if (!s) return; const a = rPoint(s.a), f = rPoint(s.f);
+  try { getSelection().setBaseAndExtent(a[0], a[1], f[0], f[1]); } catch (err) { /* position invalide : le navigateur garde la sienne */ }
+}
+function caretTo(node, off) { try { getSelection().collapse(node, off); } catch (err) { /* idem */ } }
+function selBlocks() {
+  const sel = getSelection(); if (!sel.rangeCount || !ed.contains(sel.anchorNode)) return [];
+  const r = sel.getRangeAt(0), a = blockOf(r.startContainer) || ed.children[r.startOffset] || ed.firstElementChild, b = blockOf(r.endContainer) || a;
+  const out = []; for (let n = a; n; n = n.nextElementSibling) { out.push(n); if (n === b) break; }
+  return out;
+}
+function needsCleanup() {
+  if (!ed.children.length) return true;
+  for (const n of ed.childNodes) if (n.nodeType !== 1 || !n.classList.contains('ln')) return true;
+  return !!ed.querySelector('span,font,.ln .ln,.ln div,.ln [style]');
+}
+function cleanup() { const s = getRichSel(); buildRich(serialize()); setRichSel(s); }
+function richChanged(coalesce) {
+  if (needsCleanup()) cleanup();
+  for (const c of ed.querySelectorAll('.ln.code')) if (!c.textContent.endsWith('\n')) c.append('\n');
+  const t = serialize(); if (t === text && coalesce) { updateUI(); return; }
+  text = t; pushHist(coalesce); save(); updateUI();
+}
+function setKind(ln, k) {
+  const from = kindOf(ln); if (from === k) return [ln];
+  if (from === 'code') {                      // un bloc de code redevient une ligne par ligne de texte
+    const made = plain(ln).replace(/\n$/, '').split('\n').map(t => { const d = mkBlock(k); d.textContent = t; fill(d); if (k === 'ol') d.dataset.num = 1; return d; });
+    ln.replaceWith(...made); return made;
+  }
+  ln.className = 'ln ' + k; delete ln.dataset.num; if (k === 'ol') ln.dataset.num = 1;
+  if (k === 'code') { ln.textContent = plain(ln) + '\n'; ln.style.marginLeft = ''; delete ln.dataset.ind; }
+  return [ln];
+}
+function richBlock(k, toggle) {
+  const s = getRichSel(), list = selBlocks(); if (!list.length) return;
+  const target = toggle && kindOf(list[0]) === k ? 'p' : k;
+  if (target === 'code' && list.length > 1) {   // plusieurs lignes sélectionnées : un seul bloc de code
+    const d = mkBlock('code'); d.textContent = list.map(plain).join('\n') + '\n';
+    list[0].before(d); list.forEach(n => n.remove()); caretTo(d.firstChild, 0);
+  } else { list.forEach(ln => setKind(ln, target)); setRichSel(s); }
+  richChanged(false);
+}
+function richEnter() {
+  const sel = getSelection(); if (!sel.rangeCount) return;
+  const r = sel.getRangeAt(0);
+  if (!r.collapsed) {
+    const a = blockOf(r.startContainer), b = blockOf(r.endContainer);
+    r.deleteContents();
+    if (a && b && a !== b) { fill(a); fill(b); const p = rPoint({ b: Array.prototype.indexOf.call(ed.children, b), o: 0 }); caretTo(p[0], p[1]); richChanged(false); return; }
+  }
+  const ln = blockOf(r.startContainer) || ed.firstElementChild; if (!ln) return;
+  const k = kindOf(ln);
+  if (k === 'code') {
+    const at = rOff(r.startContainer, r.startOffset);
+    r.insertNode(document.createTextNode('\n')); ln.normalize();
+    richChanged(false); if (at) { at.o += 1; setRichSel({ a: at, f: at }); } return;
+  }
+  if (['ul', 'ol', 'task', 'quote'].includes(k) && !plain(ln)) { setKind(ln, 'p'); richChanged(false); return; }
+  const tail = document.createRange(); tail.setStart(r.startContainer, r.startOffset); tail.setEnd(ln, ln.childNodes.length);
+  const nl = mkBlock(/^h\d$/.test(k) ? 'p' : k);
+  nl.append(tail.extractContents());
+  nl.querySelectorAll('b,i,s,code,a,strong,em').forEach(el => { if (!el.textContent) el.remove(); });
+  ln.querySelectorAll('b,i,s,code,a,strong,em').forEach(el => { if (!el.textContent) el.remove(); });
+  if (k === 'ol') nl.dataset.num = (+ln.dataset.num || 1) + 1;
+  if (ln.dataset.ind) { nl.dataset.ind = ln.dataset.ind; nl.style.marginLeft = ln.style.marginLeft; }
+  if (/^h\d$/.test(k) && !plain(ln) && plain(nl)) { nl.className = ln.className; ln.className = 'ln p'; }
+  fill(ln); fill(nl); ln.after(nl);
+  const p = rPoint({ b: Array.prototype.indexOf.call(ed.children, nl), o: 0 }); caretTo(p[0], p[1]);
+  nl.scrollIntoView({ block: 'nearest' });
+  richChanged(false);
+}
+/* Gras, italique, code, lien sur le texte sélectionné. */
+function inAncestor(tags) {
+  const sel = getSelection(); if (!sel.rangeCount) return null;
+  let n = sel.getRangeAt(0).commonAncestorContainer;
+  while (n && n !== ed) { if (n.nodeType === 1 && tags.includes(n.nodeName)) return n; n = n.parentNode; }
+  return null;
+}
+function unwrap(el) { const p = el.parentNode; while (el.firstChild) p.insertBefore(el.firstChild, el); el.remove(); p.normalize(); }
+function richInline(a, url) {
+  const sel = getSelection(); if (!sel.rangeCount || sel.isCollapsed) return;
+  const s = getRichSel();
+  if (a === 'b') document.execCommand('bold');
+  else if (a === 'i') document.execCommand('italic');
+  else if (a === 'icode') {
+    const c = inAncestor(['CODE']);
+    if (c) unwrap(c);
+    else { const r = sel.getRangeAt(0), el = document.createElement('code'); el.textContent = r.toString(); r.deleteContents(); r.insertNode(el); }
+  } else if (a === 'link') {
+    const l = inAncestor(['A']);
+    if (l) unwrap(l);
+    else { const r = sel.getRangeAt(0), el = document.createElement('a'); el.dataset.href = url; el.setAttribute('href', safeUrl(url)); el.append(r.extractContents()); r.insertNode(el); }
+  }
+  setRichSel(s); richChanged(false);
+}
+/* À la fin d'un mot en gras ou d'un lien, la suite de la frappe doit sortir du style. */
+function leaveInlineEnd(sel) {
+  const n = sel.anchorNode; if (!n || n.nodeType !== 3 || sel.anchorOffset !== n.nodeValue.length) return;
+  let cur = n, top = null;
+  for (let el = n.parentNode; el && el !== ed && !(el.classList && el.classList.contains('ln')); el = el.parentNode) { if (cur.nextSibling) return; top = el; cur = el; }
+  if (!top) return;
+  const nx = top.nextSibling;
+  if (nx && nx.nodeType === 3 && nx.nodeValue[0] === ZW) { sel.collapse(nx, 1); return; }
+  const z = document.createTextNode(ZW); top.after(z); sel.collapse(z, 1);   // un caractère invisible, hors du style, où poser le curseur
+}
+
+/* ================= Mode Markdown : le texte fait foi, on redessine à chaque frappe ================= */
+function renderMd() {
+  rendering = true;
+  const lines = text.split('\n'), bl = blocks(lines); tokens = [];
+  const frag = document.createDocumentFragment(); let off = 0;
+  lines.forEach((l, i) => {
+    const b = bl[i], d = mkBlock(b.kind);
+    if (b.done) d.classList.add('done');
+    if (b.kind === 'fence') d.classList.add(b.open ? 'open' : 'close');
+    d.dataset.s = off;
+    if (b.kind === 'code' || b.kind === 'fence') { if (l) d.append(l); }
+    else { if (b.mk) d.append(span(b.kind === 'ol' ? 'num' : 'mk', l.slice(0, b.mk))); inline(d, l.slice(b.mk), off + b.mk, false); }
+    fill(d); frag.append(d); off += l.length + 1;
+  });
+  ed.replaceChildren(frag);
+  if (document.activeElement === ed) setMdSel();
+  rendering = false; updateUI();
+}
+function lineElAt(off) { const kids = ed.children; let i = kids.length - 1; for (; i > 0; i--) if (+kids[i].dataset.s <= off) break; return kids[i]; }
+function mdPoint(off) {
+  const ln = lineElAt(off); if (!ln) return [ed, 0];
+  let rem = Math.max(0, off - (+ln.dataset.s)); const w = document.createTreeWalker(ln, NodeFilter.SHOW_TEXT); let n, lastN = null;
+  while ((n = w.nextNode())) { const L = n.nodeValue.length; if (rem <= L) return [n, rem]; rem -= L; lastN = n; }
+  return lastN ? [lastN, lastN.nodeValue.length] : [ln, 0];
+}
+function setMdSel() { const a = mdPoint(selS), f = selE === selS ? a : mdPoint(selE); try { getSelection().setBaseAndExtent(a[0], a[1], f[0], f[1]); } catch (err) { /* idem */ } }
+function mdOff(node, o) {
+  if (node === ed) { const k = ed.children[o]; return k ? +k.dataset.s : text.length; }
+  const ln = blockOf(node); if (!ln) return null;
+  const r = document.createRange(); r.setStart(ln, 0); r.setEnd(node, o);
+  return +ln.dataset.s + r.toString().length;
+}
+function refreshMdSel() {
+  const sel = getSelection(); if (composing || !sel.rangeCount || !ed.contains(sel.anchorNode)) return;
+  const a = mdOff(sel.anchorNode, sel.anchorOffset), f = mdOff(sel.focusNode, sel.focusOffset); if (a == null || f == null) return;
+  selS = Math.min(a, f); selE = Math.max(a, f);
+}
+function mdSync() {
+  const kids = Array.from(ed.childNodes), lines = [], starts = []; let acc = 0;
+  const txt = n => (n.nodeType === 3 ? n.nodeValue : n.nodeName === 'BR' ? '' : n.textContent).replace(/\u00a0/g, ' ').replace(/[\n\u200b]/g, '');
+  for (const k of kids) { const t = txt(k); starts.push(acc); lines.push(t); acc += t.length + 1; }
+  if (!kids.length) { lines.push(''); starts.push(0); acc = 1; }
+  const total = acc - 1;
+  const off = (node, o) => {
+    if (node === ed) return o < kids.length ? starts[o] : total;
+    let ln = node; while (ln && ln.parentNode !== ed) ln = ln.parentNode; if (!ln) return total;
+    const i = kids.indexOf(ln);
+    if (ln.nodeType === 3) return starts[i] + Math.min(o, lines[i].length);
+    const r = document.createRange(); r.setStart(ln, 0); r.setEnd(node, o);
+    return starts[i] + Math.min(r.toString().replace(/[\n\u200b]/g, '').length, lines[i].length);
+  };
+  const sel = getSelection(); let a = total, f = total;
+  if (sel.rangeCount && ed.contains(sel.anchorNode)) { a = off(sel.anchorNode, sel.anchorOffset); f = off(sel.focusNode, sel.focusOffset); }
+  return { text: lines.join('\n'), s: Math.min(a, f), e: Math.max(a, f) };
+}
+function mdSet(t, s, e, coalesce) {
+  text = t; selS = Math.max(0, Math.min(s, t.length)); selE = Math.max(selS, Math.min(e, t.length));
+  pushHist(coalesce); renderMd(); save();
+}
+function mdReplace(s, e, str, a, b) { const c = s + str.length; mdSet(text.slice(0, s) + str + text.slice(e), a == null ? c : a, b == null ? (a == null ? c : a) : b, false); }
+function lineAt(off) {
+  const ls = off === 0 ? 0 : text.lastIndexOf('\n', off - 1) + 1; let le = text.indexOf('\n', off); if (le < 0) le = text.length;
+  return { ls, le, idx: text.slice(0, ls).split('\n').length - 1 };
+}
+function blockAt(off) { const a = lineAt(off), lines = text.split('\n'); return Object.assign(a, { b: blocks(lines)[a.idx], l: lines[a.idx] }); }
+function mdEnter() {
+  const { ls, le, b, l } = blockAt(selS); let ins = '\n';
+  if (['task', 'ul', 'ol', 'quote'].includes(b.kind) && selS >= ls + b.mk) {
+    if (l.length === b.mk && selS === selE) { mdReplace(ls, le, ''); return; }
+    const ind = ' '.repeat(b.ind || 0);
+    ins += b.kind === 'task' ? ind + '- [ ] ' : b.kind === 'ul' ? l.slice(0, b.mk) : b.kind === 'ol' ? ind + (b.num + 1) + '. ' : '> ';
+  }
+  mdReplace(selS, selE, ins);
+}
+function mdWrap(m, type) {
+  const s = selS, e = selE; if (s === e) return;
+  const inner = text.slice(s, e); if (inner.includes('\n')) return;
+  const before = text.slice(s - m.length, s), after = text.slice(e, e + m.length);
+  const doubled = type === 'i' && (text[s - 2] === '*' || text[e + 1] === '*');
+  if (before === m && after === m && !doubled) { mdSet(text.slice(0, s - m.length) + inner + text.slice(e + m.length), s - m.length, e - m.length, false); return; }
+  mdReplace(s, e, m + inner + m, s + m.length, e + m.length);
+}
+function mdPrefix(kind, toggle) {
+  const lines = text.split('\n'), bl = blocks(lines);
+  const first = text.slice(0, selS).split('\n').length - 1, last = text.slice(0, selE).split('\n').length - 1;
+  const b0 = bl[first]; if (b0.kind === 'code' || b0.kind === 'fence') return;
+  const want = { p: '', h1: '# ', h2: '## ', h3: '### ', ul: '- ', task: '- [ ] ', quote: '> ' }[kind];
+  const prefix = toggle && b0.kind === kind ? '' : want;
+  let pos = 0, dFirst = 0, dAll = 0, lsFirst = 0, lsLast = 0;
+  for (let i = 0; i < lines.length; i++) {
+    const ls = pos; pos += lines[i].length + 1;
+    if (i < first || i > last || bl[i].kind === 'code' || bl[i].kind === 'fence') continue;
+    const nl = prefix + lines[i].slice(bl[i].mk), d = nl.length - lines[i].length;
+    if (i === first) { dFirst = d; lsFirst = ls + prefix.length; }
+    if (i === last) lsLast = ls + dAll + prefix.length;
+    dAll += d; lines[i] = nl;
+  }
+  mdSet(lines.join('\n'), Math.max(lsFirst, selS + dFirst), Math.max(lsLast, selE + dAll), false);
+}
+function mdCodeBlock() {
+  const a = lineAt(selS), b = lineAt(selE), kind = blockAt(selS).b.kind; if (kind === 'code' || kind === 'fence') return;
+  mdReplace(a.ls, b.le, '```\n' + text.slice(a.ls, b.le) + '\n```', a.ls + 4 + (selS - a.ls), a.ls + 4 + (selE - a.ls));
+}
+function mdLink() {
+  const s = selS, e = selE; if (s === e) return; const label = text.slice(s, e); if (label.includes('\n')) return;
+  mdReplace(s, e, '[' + label + '](https://)', s + label.length + 3, s + label.length + 11);
+}
+
+/* ================= Historique, sauvegarde, modes ================= */
+function snapshot() { return mode === 'md' ? { t: text, mode, s: selS, e: selE } : { t: text, mode, r: getRichSel() }; }
+function pushHist(coalesce) {
+  const now = Date.now(), st = snapshot();
+  if (coalesce && hpos > 0 && hpos === hist.length - 1 && now - lastPush < 700) hist[hpos] = st;
+  else { hist = hist.slice(0, hpos + 1); hist.push(st); if (hist.length > 200) hist.shift(); hpos = hist.length - 1; }
+  lastPush = now;
+}
+function restore(st) {
+  text = st.t; lastPush = 0;
+  if (mode === 'md') { selS = st.mode === 'md' ? st.s : 0; selE = st.mode === 'md' ? st.e : 0; renderMd(); }
+  else { buildRich(text); if (st.mode === 'rich' && st.r && document.activeElement === ed) setRichSel(st.r); }
+  save(); updateUI();
+}
+function undo() { if (hpos > 0) restore(hist[--hpos]); }
+function redo() { if (hpos < hist.length - 1) restore(hist[++hpos]); }
+function save() {
+  $('statusText').textContent = 'Enregistrement…'; clearTimeout(saveTimer);
+  saveTimer = setTimeout(() => {
+    try { localStorage.setItem(KEY, text); } catch (err) { /* stockage indisponible : la note reste en mémoire */ }
+    $('statusText').textContent = 'Enregistré';
+  }, 500);
+}
+function setMode(m) {
+  if (mode === 'rich') text = serialize();
+  mode = m; ed.className = m; app.classList.toggle('is-md', m === 'md');
+  $('miMode').textContent = m === 'md' ? 'Revenir au texte riche' : 'Modifier en Markdown';
+  hidePops(); selS = selE = 0;
+  if (m === 'md') renderMd(); else buildRich(text);
+  updateUI();
+}
+function load(t) { text = t; selS = selE = 0; if (mode === 'md') renderMd(); else buildRich(text); pushHist(false); save(); updateUI(); }
+
+/* ================= Barre, menus, bulle ================= */
+function currentKind() {
+  if (mode === 'md') { const k = blockAt(selS).b.kind; return k === 'fence' ? 'code' : k; }
+  const l = selBlocks(); return l.length ? kindOf(l[0]) : 'p';
+}
+function updateUI() {
+  const k = currentKind();
+  document.querySelectorAll('#bar .tb').forEach(b => { const a = b.dataset.a; if (['ul', 'task', 'quote', 'code'].includes(a)) { b.classList.toggle('act', a === k); b.setAttribute('aria-pressed', a === k ? 'true' : 'false'); } });
+  $('btnAa').classList.toggle('act', /^h\d$/.test(k) || aaMenu.classList.contains('open'));
+  aaMenu.querySelectorAll('button').forEach(b => b.setAttribute('aria-checked', b.dataset.k === k ? 'true' : 'false'));
+  $('btnUndo').disabled = hpos <= 0; $('btnRedo').disabled = hpos >= hist.length - 1;
+}
+function hidePops() { for (const p of [aaMenu, moreMenu, bub]) p.classList.remove('open'); bub.classList.remove('link'); $('btnAa').setAttribute('aria-expanded', 'false'); $('btnMore').setAttribute('aria-expanded', 'false'); }
+function placeBubble() {
+  const sel = getSelection();
+  if (bub.classList.contains('link')) return;
+  if (!sel.rangeCount || sel.isCollapsed || !ed.contains(sel.anchorNode) || composing || aaMenu.classList.contains('open') || currentKind() === 'code') { bub.classList.remove('open'); return; }
+  const r = sel.getRangeAt(0).getBoundingClientRect(); if (!r.width && !r.height) { bub.classList.remove('open'); return; }
+  bub.classList.add('open');
+  const w = bub.offsetWidth, h = bub.offsetHeight, vw = document.documentElement.clientWidth, limit = bar.getBoundingClientRect().top;
+  let top = r.bottom + 12; if (top + h > limit - 8) top = r.top - h - 12;
+  bub.style.top = Math.max(64, top) + 'px';
+  bub.style.left = Math.max(8, Math.min(vw - w - 8, r.left + r.width / 2 - w / 2)) + 'px';
+  const heading = /^h\d$/.test(currentKind());
+  const quote = currentKind() === 'quote';
+  bub.querySelector('[data-a=b]').disabled = heading && mode === 'rich';
+  bub.querySelector('[data-a=i]').disabled = quote && mode === 'rich';
+  if (mode === 'rich') {
+    bub.querySelector('[data-a=b]').classList.toggle('act', !heading && document.queryCommandState('bold'));
+    bub.querySelector('[data-a=i]').classList.toggle('act', !quote && document.queryCommandState('italic'));
+    bub.querySelector('[data-a=link]').classList.toggle('act', !!inAncestor(['A']));
+    bub.querySelector('[data-a=icode]').classList.toggle('act', !!inAncestor(['CODE']));
+  } else bub.querySelectorAll('.tb').forEach(b => b.classList.remove('act'));
+}
+function act(a, k) {
+  if (a === 'undo') { undo(); return; }
+  if (a === 'redo') { redo(); return; }
+  if (mode === 'md') {
+    refreshMdSel();
+    if (a === 'kind') mdPrefix(k, false);
+    else if (a === 'ul' || a === 'task' || a === 'quote') mdPrefix(a, true);
+    else if (a === 'code') mdCodeBlock();
+    else if (a === 'b') mdWrap('**', 'b'); else if (a === 'i') mdWrap('*', 'i'); else if (a === 'icode') mdWrap('`', 'code');
+    else if (a === 'link') mdLink();
+    setMdSel();
+  } else {
+    if (a === 'kind') richBlock(k, false);
+    else if (a === 'ul' || a === 'task' || a === 'quote' || a === 'code') richBlock(a, true);
+    else if (a === 'link') {
+      if (inAncestor(['A'])) richInline('link');
+      else { linkRange = getSelection().getRangeAt(0).cloneRange(); bub.classList.add('link'); $('linkUrl').value = ''; $('linkUrl').focus(); return; }
+    } else richInline(a);
+  }
+  placeBubble();
+}
+
+/* ================= Événements ================= */
+ed.addEventListener('compositionstart', () => { composing = true; });
+ed.addEventListener('compositionend', () => { composing = false; setTimeout(() => { if (!composing) changed(); }, 0); });
+function changed() {
+  if (mode === 'rich') { richChanged(true); return; }
+  const r = mdSync(); if (r.text === text && r.s === selS && r.e === selE) return; mdSet(r.text, r.s, r.e, true);
+}
+ed.addEventListener('beforeinput', e => {
+  const t = e.inputType;
+  if (t === 'insertParagraph' || t === 'insertLineBreak') {
+    e.preventDefault();
+    if (mode === 'rich') { composing = false; richEnter(); return; }
+    if (composing) { composing = false; const r = mdSync(); text = r.text; selS = r.s; selE = r.e; } else refreshMdSel();
+    mdEnter(); return;
+  }
+  if (composing) return;
+  if (t === 'historyUndo') { e.preventDefault(); undo(); return; }
+  if (t === 'historyRedo') { e.preventDefault(); redo(); return; }
+  if (t === 'formatBold') { e.preventDefault(); act('b'); return; }
+  if (t === 'formatItalic') { e.preventDefault(); act('i'); return; }
+  if (mode === 'rich' && t === 'deleteContentBackward') {
+    const sel = getSelection(); if (!sel.isCollapsed) return;
+    const n = sel.anchorNode, o = sel.anchorOffset;
+    if (n.nodeType === 3 && o > 0 && n.nodeValue[o - 1] === ZW) {       // le caractère invisible ne doit pas coûter un retour arrière
+      e.preventDefault(); n.deleteData(o - 1, 1);
+      let tn = n, to = o - 1;
+      if (to === 0) { const w = document.createTreeWalker(blockOf(n), NodeFilter.SHOW_TEXT); w.currentNode = n; let pn = w.previousNode(); while (pn && !pn.nodeValue.length) pn = w.previousNode(); if (!pn) { caretTo(n, 0); return; } tn = pn; to = pn.nodeValue.length; }
+      const ch = Array.from(tn.nodeValue.slice(0, to)).pop(); tn.deleteData(to - ch.length, ch.length); caretTo(tn, to - ch.length);
+      richChanged(true); return;
+    }
+    const p = rOff(sel.anchorNode, sel.anchorOffset), ln = p && ed.children[p.b];
+    if (ln && p.o === 0 && !['p', 'code'].includes(kindOf(ln))) { e.preventDefault(); setKind(ln, 'p'); setRichSel({ a: p, f: p }); richChanged(false); }
+  }
+});
+ed.addEventListener('input', () => { if (!composing) changed(); });
+ed.addEventListener('paste', e => {
+  e.preventDefault();
+  const t = ((e.clipboardData && e.clipboardData.getData('text/plain')) || '').replace(/\r\n?/g, '\n'); if (!t) return;
+  if (mode === 'md') { refreshMdSel(); mdReplace(selS, selE, t); }
+  else document.execCommand('insertText', false, t);
+});
+ed.addEventListener('drop', e => e.preventDefault());
+ed.addEventListener('keydown', e => {
+  if (!(e.ctrlKey || e.metaKey) || e.altKey) return;
+  const k = e.key.toLowerCase();
+  if (k === 'b') { e.preventDefault(); act('b'); }
+  else if (k === 'i') { e.preventDefault(); act('i'); }
+  else if (k === 'z') { e.preventDefault(); if (e.shiftKey) redo(); else undo(); }
+  else if (k === 'y') { e.preventDefault(); redo(); }
+});
+function taskHit(e) {
+  if (mode !== 'rich') return null;
+  const ln = e.target.closest ? e.target.closest('.ln.task') : null;
+  return ln && e.clientX - ln.getBoundingClientRect().left < 30 ? ln : null;
+}
+ed.addEventListener('mousedown', e => { if (taskHit(e)) e.preventDefault(); });
+ed.addEventListener('click', e => { const ln = taskHit(e); if (ln) { e.preventDefault(); ln.classList.toggle('done'); richChanged(false); } });
+
+document.addEventListener('selectionchange', () => {
+  if (rendering) return;
+  const sel = getSelection();
+  if (sel.rangeCount && ed.contains(sel.anchorNode)) {
+    if (mode === 'md') refreshMdSel();
+    else if (!composing && sel.isCollapsed) leaveInlineEnd(sel);
+    updateUI();
+  }
+  placeBubble();
+});
+window.addEventListener('scroll', placeBubble, { passive: true });
+
+for (const el of [bar, bub, aaMenu]) for (const ev of ['pointerdown', 'mousedown']) el.addEventListener(ev, e => { if (e.target.closest('button') && !e.target.closest('#bubLink')) e.preventDefault(); });
+bar.addEventListener('click', e => {
+  const b = e.target.closest('.tb'); if (!b || b.disabled) return;
+  if (b.dataset.a === 'aa') {
+    const open = !aaMenu.classList.contains('open'); hidePops();
+    if (open) { const r = bar.getBoundingClientRect(), br = b.getBoundingClientRect(); aaMenu.classList.add('open'); aaMenu.style.left = Math.max(8, br.left - 4) + 'px'; aaMenu.style.top = (r.top - aaMenu.offsetHeight - 8) + 'px'; b.setAttribute('aria-expanded', 'true'); }
+    updateUI(); return;
+  }
+  if (document.activeElement !== ed) ed.focus({ preventScroll: true });
+  act(b.dataset.a);
+});
+aaMenu.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; hidePops(); if (document.activeElement !== ed) ed.focus({ preventScroll: true }); act('kind', b.dataset.k); });
+$('bubBtns').addEventListener('click', e => { const b = e.target.closest('.tb'); if (b && !b.disabled) act(b.dataset.a); });
+$('bubLink').addEventListener('submit', e => {
+  e.preventDefault();
+  let url = $('linkUrl').value.trim(); bub.classList.remove('link');
+  ed.focus({ preventScroll: true });
+  if (linkRange) { const sel = getSelection(); sel.removeAllRanges(); sel.addRange(linkRange); }
+  if (url) { if (!/^[a-z][a-z0-9+.-]*:/i.test(url)) url = 'https://' + url; richInline('link', url.replace(/[\s)]/g, '')); }
+  linkRange = null; placeBubble();
+});
+$('btnMore').addEventListener('click', e => {
+  const open = !moreMenu.classList.contains('open'); hidePops();
+  if (open) { const r = e.currentTarget.getBoundingClientRect(); moreMenu.classList.add('open'); moreMenu.style.top = (r.bottom + 4) + 'px'; moreMenu.style.left = Math.max(8, r.right - moreMenu.offsetWidth) + 'px'; e.currentTarget.setAttribute('aria-expanded', 'true'); }
+});
+$('miMode').addEventListener('click', () => setMode(mode === 'md' ? 'rich' : 'md'));
+$('btnDone').addEventListener('click', () => setMode('rich'));
+$('miReset').addEventListener('click', () => { hidePops(); load(SAMPLE); });
+document.addEventListener('pointerdown', e => {
+  if (!e.target.closest('#aaMenu,#btnAa')) { aaMenu.classList.remove('open'); $('btnAa').setAttribute('aria-expanded', 'false'); }
+  if (!e.target.closest('#moreMenu,#btnMore')) { moreMenu.classList.remove('open'); $('btnMore').setAttribute('aria-expanded', 'false'); }
+  if (!e.target.closest('#bub')) bub.classList.remove('link');
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape') hidePops(); });
+
+const vv = window.visualViewport;
+function placeBar() { if (vv) bar.style.bottom = Math.max(0, window.innerHeight - (vv.height + vv.offsetTop)) + 'px'; placeBubble(); }
+if (vv) { vv.addEventListener('resize', placeBar); vv.addEventListener('scroll', placeBar); }
+
+/* ================= Démarrage ================= */
+function start(d) {
+  let t = d && typeof d.text === 'string' ? d.text : null;
+  if (t == null) { try { t = localStorage.getItem(KEY); } catch (err) { t = null; } }
+  text = t == null ? SAMPLE : t;
+  buildRich(text);
+  hist = [{ t: text, mode: 'rich', r: null }]; hpos = 0;
+  updateUI(); placeBar();
+}
+const hot = window.claude && window.claude.hot;
+if (hot && hot.snapshot) hot.snapshot(() => ({ text: mode === 'rich' ? serialize() : text }));
+if (hot && hot.ready) hot.ready(start); else start((hot && hot.data) || {});
+</script>
+</body>
+</html>
