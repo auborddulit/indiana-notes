@@ -120,6 +120,7 @@
     <string name="editeur_annuler">Annuler</string>
     <string name="editeur_retablir">Rétablir</string>
     <string name="editeur_lettre_gras">G</string>
+    <string name="editeur_petit_titre">Petit titre</string>
     <string name="editeur_gras">Gras</string>
     <string name="editeur_italique">Italique</string>
     <string name="editeur_lien">Lien</string>

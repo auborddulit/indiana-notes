@@ -125,6 +125,7 @@
     <string name="editeur_annuler">Undo</string>
     <string name="editeur_retablir">Redo</string>
     <string name="editeur_lettre_gras">B</string>
+    <string name="editeur_petit_titre">Small heading</string>
     <string name="editeur_lettre_italique" translatable="false">I</string>
     <string name="editeur_gras">Bold</string>
     <string name="editeur_italique">Italic</string>
