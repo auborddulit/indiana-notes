@@ -62,12 +62,12 @@ object Exemples {
 
 /**
  * Chaque écran est dessiné en clair et en sombre, avec des notes inventées. Les images vont dans
- * `app/build/outputs/roborazzi/` : elles servent à comparer avec les maquettes. L'essai échoue si
- * un écran plante en se dessinant.
+ * `app/build/outputs/roborazzi/` : elles servent à comparer avec les maquettes (en français, comme
+ * elles). L'essai échoue si un écran plante en se dessinant.
  */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
-@Config(application = Application::class, qualifiers = "w390dp-h844dp-xhdpi")
+@Config(application = Application::class, qualifiers = "fr-w390dp-h844dp-xhdpi")
 class EcransTest {
 
     private fun dessiner(nom: String, contenu: @Composable () -> Unit) {
@@ -114,6 +114,13 @@ class EcransTest {
         val editeur = Editeur(note.contenu)
         val debut = editeur.texte.indexOf("facile")
         editeur.saisir(editeur.texte, Plage(debut, debut + "facile à entretenir".length))
+        EcranEditeur(NoteOuverte(note.id, note.categorie, EtatChamp(editeur), note.contenu), note, Exemples.prefs, horsLigne = false, ActionsEditeur())
+    }
+
+    @Test fun `editeur avec le curseur dans un lien`() = dessiner("05-editeur-lien") {
+        val note = Exemples.notes[0]
+        val editeur = Editeur(note.contenu)
+        editeur.saisir(editeur.texte, Plage.curseur(editeur.texte.indexOf("calendrier") + 3))
         EcranEditeur(NoteOuverte(note.id, note.categorie, EtatChamp(editeur), note.contenu), note, Exemples.prefs, horsLigne = false, ActionsEditeur())
     }
 
