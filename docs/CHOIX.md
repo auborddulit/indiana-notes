@@ -4,6 +4,8 @@ Ce document liste **tout ce qui a été décidé sans être écrit** dans le cah
 
 Pour chaque choix : ce qui a été choisi, pourquoi, les autres possibilités, ce que ça change pour toi, et l'effort pour revenir dessus (**facile** = une retouche, **moyen** = quelques heures de travail et des essais à refaire, **coûteux** = une partie de l'app à réécrire, ou impossible à défaire une fois l'app publiée).
 
+**Où on en est :** le 29 décembre 2026, tu as confirmé par clic tous les choix des groupes 1 et 2 et les choix coûteux du groupe 3. Quatre réponses ont changé l'app ; elles portent la mention « **Changé à ta demande** » : la fenêtre de conflit (2.5 et 2.6), plus de synchronisation en arrière-plan (2.4), l'appui long sur une pastille de filtre (1.4) et « Petit titre » (1.17).
+
 Trois groupes : [ce qui se voit à l'écran](#1-ce-qui-se-voit-à-lécran), [le comportement](#2-le-comportement), [la technique](#3-la-technique). À la fin : [les écarts](#4-les-écarts) avec les maquettes et le cahier des charges, et ce qui n'est pas fait.
 
 ---
@@ -37,10 +39,11 @@ Trois groupes : [ce qui se voit à l'écran](#1-ce-qui-se-voit-à-lécran), [le 
 ### 1.4 Le panneau « Changer de catégorie » et l'accès à la fiche d'une catégorie
 
 - **Choisi :** le panneau liste « Aucune », les catégories existantes (la catégorie actuelle est cochée) et « Nouvelle catégorie ». Un crayon à droite de chaque catégorie ouvre sa fiche (maquette 8 : nom, couleur, aperçu). « Nouvelle catégorie » ouvre la même fiche, vide.
+- **Changé à ta demande :** un **appui long sur une pastille de filtre** de l'accueil ouvre aussi la fiche de cette catégorie (pas sur « Toutes » ni « Favoris », qui ne sont pas des catégories ; pas dans la recherche).
 - **Pourquoi :** la maquette 8 existe mais le cahier des charges ne dit pas par où on y arrive.
-- **Autres possibilités :** un appui long sur une pastille de filtre de l'accueil ; une ligne « Catégories » dans les réglages.
-- **Ce que ça change pour toi :** pour changer la couleur d'une catégorie : appui long sur une note → « Changer de catégorie » → crayon.
-- **À changer :** facile (ajouter un deuxième accès aussi).
+- **Autres possibilités :** une ligne « Catégories » dans les réglages.
+- **Ce que ça change pour toi :** pour changer la couleur d'une catégorie : appui long sur sa pastille de l'accueil, ou appui long sur une note → « Changer de catégorie » → crayon.
+- **À changer :** facile.
 
 ### 1.5 Une pastille de filtre par catégorie, sous-catégories comprises
 
@@ -100,6 +103,7 @@ Ces écrans n'avaient pas de maquette. Ils reprennent les composants des écrans
 
 - **L'attente de connexion :** après « Se connecter », l'écran de la maquette 14 remplace le formulaire par « Termine la connexion sur la page de ton serveur, dans le navigateur, puis reviens ici », avec « Rouvrir la page » et « Annuler ». Une erreur s'écrit en rouge sous le champ d'adresse.
 - **L'app verrouillée :** l'icône, le nom, « Tes notes sont verrouillées » et le bouton « Déverrouiller ».
+- **La fenêtre « Cette note a changé à deux endroits »** (2.5) : validée sur maquette, rangée depuis dans `docs/maquettes/19-deux-versions.png`.
 - **La confirmation de déconnexion :** une boîte « Se déconnecter ? Tes notes seront effacées de ce téléphone. Elles restent sur ton serveur Nextcloud. », avec en rouge le nombre de changements pas encore envoyés s'il y en a.
 - **Le panneau du lien** (1.2) et **le panneau « Changer de catégorie »** (1.4).
 - **« Quoi de neuf » et « Bibliothèques » :** deux listes simples, comme dans The French Tchou.
@@ -127,8 +131,8 @@ Ces écrans n'avaient pas de maquette. Ils reprennent les composants des écrans
 
 ### 1.17 Le menu « Aa »
 
-- **Choisi :** « Titre » écrit `#`, « Sous-titre » écrit `##`, « Texte » remet un paragraphe normal ; le style du paragraphe courant est coché. Un titre de niveau 3 (`###`) écrit ailleurs s'affiche comme un petit titre, mais on ne peut pas en créer depuis le menu.
-- **Pourquoi :** c'est ce que fait le prototype.
+- **Choisi :** « Titre » écrit `#`, « Sous-titre » écrit `##`, « Texte » remet un paragraphe normal ; le style du paragraphe courant est coché.
+- **Changé à ta demande :** un quatrième choix, **« Petit titre »**, écrit `###`. Le prototype n'avait que trois choix.
 - **À changer :** facile.
 
 ### 1.18 Ce qui s'affiche mis en forme en plus de la liste du cahier des charges
@@ -186,25 +190,27 @@ Ces écrans n'avaient pas de maquette. Ils reprennent les composants des écrans
 
 ### 2.4 Quand l'app se synchronise
 
-- **Choisi :** à l'ouverture, 4 secondes après le dernier changement, au retour du réseau, en tirant l'accueil vers le bas, et en arrière-plan environ toutes les heures (plus un passage peu après un changement si l'app a été fermée).
-- **Pourquoi :** « de temps en temps » n'était pas chiffré. Une heure est un compromis entre des notes à jour et la batterie.
-- **Autres possibilités :** toutes les 15 minutes (le minimum d'Android), ou jamais en arrière-plan.
-- **À changer :** facile.
+- **Choisi :** à l'ouverture, 4 secondes après le dernier changement, au retour du réseau, et en tirant l'accueil vers le bas.
+- **Changé à ta demande :** **jamais en arrière-plan.** La première version se réveillait environ toutes les heures ; tu as préféré que l'app ne fasse rien quand elle est fermée.
+- **Ce que ça change pour toi :** rien ne tourne quand l'app est fermée, donc aucune batterie dépensée. En échange, un changement fait hors ligne juste avant de fermer l'app ne part qu'à l'ouverture suivante, et les notes changées ailleurs n'arrivent qu'à l'ouverture.
+- **Autres possibilités :** toutes les heures, ou toutes les 15 minutes (le minimum d'Android).
+- **À changer :** moyen (il faut remettre la bibliothèque qui réveille l'app, voir 3.3).
 
-### 2.5 Une note changée des deux côtés : on garde les deux
+### 2.5 Une note changée des deux côtés : l'app te demande laquelle garder
 
-- **Choisi :** la note garde le texte du téléphone ; le texte du serveur est rangé dans une copie nommée « titre (autre version) », et un bandeau le dit.
-- **Pourquoi :** « rien n'est perdu sans le dire ». L'app d'origine, elle, garde une seule version.
-- **Autres possibilités :** garder le texte du serveur dans la note et celui du téléphone dans la copie ; demander à chaque fois.
-- **Ce que ça change pour toi :** après un conflit tu as deux notes, à réunir à la main.
-- **À changer :** facile d'inverser, moyen de demander à chaque fois.
+- **Changé à ta demande :** une fenêtre « Cette note a changé à deux endroits » montre, pour chaque version, d'où elle vient, de quand elle date et la première ligne qui diffère. Trois réponses : « Garder les deux », « Garder celle du téléphone », « Garder celle du serveur ». La première version gardait les deux sans demander.
+- **Comment c'est fait, pour ne rien perdre :** avant même de poser la question, la note garde le texte du téléphone et le texte du serveur est mis à l'abri dans une copie « titre (autre version) ». Ta réponse ne fait que supprimer la copie (« téléphone »), ou donner son texte à la note puis la supprimer (« serveur »). **Si tu fermes la fenêtre ou l'app sans répondre, les deux versions restent.**
+- **Ce que ça change pour toi :** tu choisis en voyant ce qui diffère. La copie peut apparaître un instant sur tes autres appareils avant de disparaître, le temps que tu répondes.
+- **Petits choix faits en route :** s'il y a plusieurs notes en conflit, une fenêtre à la fois ; la fenêtre ne s'ouvre jamais pendant que tu écris dans une note, elle attend que tu en sortes ; quand les deux lignes commencent pareil, leur début est coupé pour montrer tout de suite la différence.
+- **Autres possibilités :** garder toujours les deux sans demander ; garder toujours le téléphone, ou toujours le serveur.
+- **À changer :** facile de revenir à « toujours les deux » (il suffit de ne plus ouvrir la fenêtre).
 
 ### 2.6 Les autres cas où l'app préfère garder
 
 - Une note **supprimée ici mais changée ailleurs** entre-temps n'est pas supprimée : elle revient, avec un bandeau.
 - Une note **devenue en lecture seule** sur le serveur alors qu'elle a été changée ici : tes changements vont dans une copie.
 - Une note **supprimée ailleurs pendant que tu y écris** est recréée avec ton texte.
-- Une note **qui change ailleurs pendant qu'elle est ouverte ici** : l'écran se met à jour si tu n'écrivais pas ; sinon la version arrivée va dans une copie « (autre version) ».
+- Une note **qui change ailleurs pendant qu'elle est ouverte ici** : l'écran se met à jour si tu n'écrivais pas. Si tu écrivais, **à ta demande**, la même fenêtre qu'en 2.5 s'ouvre quand tu quittes la note (la version arrivée est à l'abri dans une copie en attendant).
 - **À changer :** moyen pour chacun.
 
 ### 2.7 Supprimer et annuler
@@ -319,7 +325,7 @@ Elles viennent du prototype ; celles-ci n'étaient pas dans la liste du § 6.6 :
 
 ### 3.3 Peu de bibliothèques
 
-- **Choisi :** pas de Room (la base est écrite à la main), pas d'OkHttp ni de Retrofit (les appels réseau utilisent ce qu'Android fournit), pas de bibliothèque de navigation, pas de bibliothèque d'icônes, pas de bibliothèque d'empreinte digitale (l'app parle directement à Android). Sont utilisés : Kotlin, Jetpack Compose et Material 3, WorkManager (réveils en arrière-plan), kotlinx.serialization (lecture des réponses du serveur), le kit graphisme.
+- **Choisi :** pas de Room (la base est écrite à la main), pas d'OkHttp ni de Retrofit (les appels réseau utilisent ce qu'Android fournit), pas de bibliothèque de navigation, pas de bibliothèque d'icônes, pas de bibliothèque d'empreinte digitale (l'app parle directement à Android). Sont utilisés : Kotlin, Jetpack Compose et Material 3, kotlinx.serialization (lecture des réponses du serveur), le kit graphisme. WorkManager (les réveils en arrière-plan) a été retiré avec la synchronisation en arrière-plan (2.4).
 - **Pourquoi :** moins de code des autres à surveiller et à mettre à jour, un APK plus léger, aucune dépendance à Google.
 - **Ce que ça change pour toi :** rien de visible.
 - **À changer :** moyen pour chacune.
@@ -359,7 +365,7 @@ Elles viennent du prototype ; celles-ci n'étaient pas dans la liste du § 6.6 :
 
 ### 3.10 Les essais automatiques
 
-- **Choisi :** tout ce qui ne dépend pas d'Android (Markdown, éditeur, recherche, dates, synchronisation) est séparé des écrans et essayé seul (`outils/tests-jvm`, 233 essais). Les écrans, la base, les réglages et le démarrage de l'app sont essayés sur un « faux Android » (Robolectric), qui dessine aussi chaque écran en image (Roborazzi). Ces deux bibliothèques ne servent qu'aux essais : elles ne sont pas dans l'APK. La fabrication utilise Java 21.
+- **Choisi :** tout ce qui ne dépend pas d'Android (Markdown, éditeur, recherche, dates, synchronisation) est séparé des écrans et essayé seul (`outils/tests-jvm`, 252 essais). Les écrans, la base, les réglages et le démarrage de l'app sont essayés sur un « faux Android » (Robolectric), qui dessine aussi chaque écran en image (Roborazzi). Ces deux bibliothèques ne servent qu'aux essais : elles ne sont pas dans l'APK. La fabrication utilise Java 21.
 - **À changer :** facile.
 
 ### 3.11 Divers
@@ -391,6 +397,7 @@ Les autres écrans ont été comparés aux maquettes à partir d'images fabriqu�
 
 ### 4.2 Ce qui diffère du cahier des charges
 
+- **§ 8.2 Synchronisation « de temps en temps en arrière-plan » :** retirée à ta demande (2.4).
 - **§ 9.1 Langue :** seulement à partir d'Android 13 (1.14).
 - **§ 9.1 Taille du texte :** l'éditeur seulement (1.15).
 - **§ 6.2 :** les listes numérotées et le texte barré sont mis en forme en plus (1.18).
@@ -399,6 +406,8 @@ Les autres écrans ont été comparés aux maquettes à partir d'images fabriqu�
 - **En plus du cahier des charges :** recevoir un texte partagé (2.14), les captures d'écran bloquées quand le verrou est actif (2.9).
 
 ### 4.3 Ce qui manque au kit (contourné dans l'app, tickets à ouvrir)
+
+Les cinq tickets sont rédigés dans [`TICKETS-KIT.md`](TICKETS-KIT.md), prêts à être ouverts dans le dépôt du kit. Aucun n'a été ouvert.
 
 Le kit n'a pas été modifié. Chaque contournement prend ses couleurs dans le kit et porte un commentaire dans le code.
 
@@ -412,7 +421,8 @@ Le kit n'a pas été modifié. Chaque contournement prend ses couleurs dans le k
 
 - **Rien n'a tourné sur un vrai téléphone**, ni contre un vrai serveur Nextcloud. Tout a été vérifié par des essais automatiques et par des images des écrans.
 - Le vrai clavier d'un téléphone (correction automatique, saisie par glissement, dictée) n'a pas été essayé avec l'éditeur. C'est le plus grand risque.
-- Le verrou (code, empreinte), le chiffrement du mot de passe d'application, les réveils en arrière-plan et l'ouverture du navigateur pour la connexion ne peuvent pas être essayés hors d'un téléphone.
+- Le verrou (code, empreinte), le chiffrement du mot de passe d'application et l'ouverture du navigateur pour la connexion ne peuvent pas être essayés hors d'un téléphone.
+- La fenêtre « Cette note a changé à deux endroits » a été essayée bouton par bouton et contre un faux serveur, mais pas dans une vraie situation de conflit sur un téléphone.
 - TalkBack et les très grandes tailles de police n'ont pas été essayés ; les descriptions des boutons sont en place.
 - Le contraste du mot « Annuler » dans le bandeau n'a pas été calculé (les autres couleurs sont celles du kit, déjà vérifiées).
 - Les adresses tapées dans une note ne sont pas cliquables tant qu'on n'en fait pas un lien.
