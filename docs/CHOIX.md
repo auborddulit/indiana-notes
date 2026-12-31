@@ -347,13 +347,12 @@ Elles viennent du prototype ; celles-ci n'étaient pas dans la liste du § 6.6 :
 
 ### 3.7 Le nom technique de l'app et l'APK d'essai
 
-- **Choisi :** l'app s'appelle `io.github.auborddulit.indiananotes`. Sans la vraie clé de signature (demandes de fusion), l'APK est l'app « ….indiananotes.dev », signée avec une clé d'essai publique rangée dans le dépôt : elle s'installe **à côté** de la vraie. Les versions sont numérotées 0.1.N (N = numéro de fabrication).
+- **Choisi :** l'app s'appelle `io.github.auborddulit.indiananotes`. Sans la vraie clé de signature (demandes de fusion), l'APK est l'app « ….indiananotes.dev », signée avec la clé d'essai publique du kit : elle s'installe **à côté** de la vraie. Les versions sont numérotées 0.1.N (N = numéro de fabrication).
 - **À changer :** **coûteux** une fois l'app publiée : changer le nom technique ou la clé oblige tout le monde à désinstaller puis réinstaller.
 
 ### 3.8 La clé de signature de la vraie app
 
-- **Choisi :** la fabrication attend quatre secrets GitHub, comme The French Tchou : `INDIANA_KEYSTORE_BASE64`, `INDIANA_KEYSTORE_PASSWORD`, `INDIANA_KEY_ALIAS`, et le mot de passe de la clé (le même que celui du fichier). **Ils n'existent pas encore** : tant qu'ils manquent, une fusion dans `main` ne publie pas d'APK signé.
-- **À faire par toi :** créer la clé et les secrets avant la première publication.
+- **Choisi :** la fabrication attend quatre secrets GitHub, comme The French Tchou : `INDIANA_KEYSTORE_BASE64`, `INDIANA_KEYSTORE_PASSWORD`, `INDIANA_KEY_ALIAS`, et le mot de passe de la clé (le même que celui du fichier). Ils existent, et l'empreinte de la clé est notée dans le workflow : un APK signé autrement n'est pas publié.
 - **À changer :** **coûteux** après la première publication (voir 3.7).
 
 ### 3.9 La protection contre les conflits dépend du serveur
@@ -421,7 +420,6 @@ Le kit n'a pas été modifié. Chaque contournement prend ses couleurs dans le k
 - Les adresses tapées dans une note ne sont pas cliquables tant qu'on n'en fait pas un lien.
 - Pas de mise en page particulière pour tablette ou pour le téléphone couché.
 - Pas de widget, pas de pièces jointes, pas d'images affichées (hors cahier des charges).
-- La clé de signature de la vraie app n'existe pas encore (3.8).
 
 ## 5. La palette Conflent (31 décembre 2026)
 
@@ -453,3 +451,10 @@ Le kit n'a pas été modifié. Chaque contournement prend ses couleurs dans le k
 - **Chasser le bandeau du doigt confirme la suppression**, comme quand il part tout seul.
 - **Gardé dans l'app :** la liste des catégories, avec son crayon et son bouton « Nouvelle catégorie », dans un panneau du kit.
 - **À changer :** facile pour les textes ; le reste se change dans le kit.
+
+## 8. La fabrication du kit (31 décembre 2026)
+
+- **Choisi :** la version, la signature, la copie du journal et les réglages communs viennent du kit (`gradle/commun/app.gradle`). L'app garde seulement son nom, ses versions d'Android et ses bibliothèques.
+- **Pourquoi :** 17 apps avaient chacune leur version de ce code.
+- **Ce qui change :** rien dans l'app. Un texte sans sa traduction arrête la fabrication. L'APK d'essai a une nouvelle clé d'essai : un ancien APK d'essai se désinstalle avant d'installer le nouveau. La vraie app garde sa clé.
+- **À changer :** facile.

@@ -29,11 +29,8 @@ jobs:
       essais: testReleaseUnitTest
       # Java 21 : les essais d'écran (Robolectric, faux Android 15) ont été mis au point avec cette version.
       java: "21"
-      signature: |
-        INDIANA_KEYSTORE_FILE=fichier
-        INDIANA_KEYSTORE_PASSWORD=mot-de-passe
-        INDIANA_KEY_ALIAS=alias
-        INDIANA_KEY_PASSWORD=mot-de-passe-cle
+      # Empreinte de la vraie clé (publique) : un APK signé autrement n'est jamais publié.
+      empreinte-certificat: 29c1650afa7e3587c2bc2bd062a8b01dacfb062489915f372179540e96db5884
     secrets:
       KEYSTORE_BASE64: ${{ secrets.INDIANA_KEYSTORE_BASE64 }}
       KEYSTORE_PASSWORD: ${{ secrets.INDIANA_KEYSTORE_PASSWORD }}
