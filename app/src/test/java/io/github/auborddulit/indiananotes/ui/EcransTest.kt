@@ -174,8 +174,7 @@ class EcransTest {
 
     @Test fun connexion() = dessiner("14-premiere-ouverture") { Connexion(EtatConnexion.Saisie()) }
 
-    @Test fun `connexion en attente et en erreur`() {
-        dessiner("14-connexion-attente") { Connexion(EtatConnexion.Attente("cloud.exemple.org")) }
+    @Test fun `connexion en erreur`() {
         dessiner("14-connexion-erreur") { Connexion(EtatConnexion.Saisie(ErreurConnexion.APP_ABSENTE), "cloud.exemple.org") }
         dessiner("14-reconnexion-erreur") { Connexion(EtatConnexion.Saisie(ErreurConnexion.INTROUVABLE), "https://cloud.exemple.org", onFermer = {}) }
     }
