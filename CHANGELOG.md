@@ -17,6 +17,7 @@ This changelog is also the app's “What's new” screen, and its first part bec
 - Connexion par la page de ton serveur : l'app ne voit jamais ton mot de passe.
 - Thème clair ou sombre, six couleurs d'accent, en français et en anglais.
 - Six nouvelles couleurs d'accent, inspirées du Conflent : Grenat, Abricot, Genêt, Sapin, Torrent et Gentiane. Les couleurs de tes catégories deviennent celles qui les remplacent.
+- Nouvelle icône : le même dessin au trait, sur fond sable, dans le style commun à toutes mes applis.
 
 ### English
 
@@ -30,3 +31,4 @@ This changelog is also the app's “What's new” screen, and its first part bec
 - Sign-in through your server's own page: the app never sees your password.
 - Light or dark theme, six accent colours, in French and in English.
 - Six new accent colours, inspired by the Conflent valley: Garnet, Apricot, Broom, Fir, Torrent and Gentian. The colours of your categories become the ones that replace them.
+- New icon: the same line drawing, on a sand background, in the style shared by all my apps.

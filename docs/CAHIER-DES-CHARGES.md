@@ -218,7 +218,7 @@ Les fichiers sont déjà dans le dépôt :
 - `branding/arcticons/indiana_notes.svg` : le dessin Arcticons (CC BY-SA 4.0) ;
 - `app/src/main/res/drawable/ic_launcher_foreground.xml` et `app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml` : l'icône adaptative, avec calque monochrome.
 
-Il reste à déclarer la couleur `ic_launcher_background` (`#00000000`, comme dans The French Tchou), à fabriquer `docs/icon.png` pour le README, et à vérifier que l'icône s'affiche bien.
+L'icône de l'app est au trait encre sur fond sable `#D9A066` (guide du kit, § 2). Elle est fabriquée depuis le dessin Arcticons par `outils/icones.py` du kit.
 
 Plus tard, hors de ce dépôt : ajouter Indiana Notes au `sources.json` de Trait d'Union.
 
