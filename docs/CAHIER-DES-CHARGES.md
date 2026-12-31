@@ -173,7 +173,7 @@ Quand du texte est sélectionné, une bulle apparaît près de lui : **G** (gras
 
 - Une note a **une** catégorie ou aucune. C'est le champ `category` du serveur.
 - « Changer de catégorie » : la liste des catégories existantes, « Aucune », et la possibilité d'en créer une.
-- Chaque catégorie peut prendre **l'un des 6 accents du kit** (Sarcelle, Bleu, Prune, Cuivre, Ocre, Vert) ou **aucune couleur**. « Système » n'est pas proposé.
+- Chaque catégorie peut prendre **l'un des 6 accents du kit** (Grenat, Abricot, Genêt, Sapin, Torrent, Gentiane) ou **aucune couleur**. « Système » n'est pas proposé.
 - L'écran « Catégorie » (maquette 8) : le nom, les 7 pastilles de couleur avec le nom de la couleur choisie écrit à côté, un aperçu de tuile, « Annuler » et « Enregistrer ».
 - La couleur est gardée **dans le téléphone seulement** (le serveur ne connaît pas les couleurs).
 - La couleur n'est jamais la seule information : le nom de la catégorie est toujours écrit.

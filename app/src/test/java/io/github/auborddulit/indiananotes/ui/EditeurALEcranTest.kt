@@ -75,7 +75,7 @@ class EditeurALEcranTest {
         val ouverte = NoteOuverte(1, "", champ, markdown)
         val note = Note(id = 1, contenu = markdown, modifie = System.currentTimeMillis() / 1000)
         regle.setContent {
-            KitTheme(mode = ModeTheme.CLAIR, accent = Accent.SARCELLE) {
+            KitTheme(mode = ModeTheme.CLAIR, accent = Accent.TORRENT) {
                 Box(Modifier.fillMaxSize().background(Kit.couleurs.fond)) {
                     EcranEditeur(ouverte, note, Exemples.prefs, horsLigne = false, ActionsEditeur(onEnregistrer = { enregistrements.add(it); ouverte.enregistre = it }))
                 }
