@@ -50,7 +50,7 @@
     <string name="etat_modifiables">You can still edit your notes</string>
     <string name="etat_synchronise">synced %1$s</string>
     <string name="etat_reessayer">Retry</string>
-    <string name="etat_se_reconnecter">Sign in again</string>
+    <string name="etat_se_reconnecter">Log in again</string>
 
     <string name="note_plus_d_actions">More actions</string>
     <string name="note_mettre_favori">Add to favourites</string>

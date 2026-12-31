@@ -29,8 +29,8 @@ This changelog is also the app's “What's new” screen, and its first part bec
 - Search across all your notes, with no network.
 - Everything works offline: your changes are sent when the network is back.
 - A note changed on the phone and elsewhere: the app asks which version to keep, and nothing is lost if you don't answer.
-- Sign-in through your server's own page: the app never sees your password.
+- Login through your server's own page: the app never sees your password.
 - Light or dark theme, six accent colours, in French and in English.
 - Six new accent colours, inspired by the Conflent valley: Garnet, Apricot, Broom, Fir, Torrent and Gentian. The colours of your categories become the ones that replace them.
 - New icon: the same line drawing, on a sand background, in the style shared by all my apps.
-- Server sign-in shared by all my apps: clearer messages, a button to go back to your notes if signing in again fails, and certificates you installed on the phone yourself are accepted. You stay signed in.
+- Server login shared by all my apps: clearer messages, a button to go back to your notes if logging in again fails, and certificates you installed on the phone yourself are accepted. You stay logged in.

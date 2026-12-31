@@ -4,6 +4,7 @@ import android.content.Intent
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performScrollTo
 import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
 import org.junit.Rule
@@ -25,8 +26,8 @@ class LancementTest {
 
     @Test fun `sans compte, l'app s'ouvre sur la connexion`() {
         ActivityScenario.launch(MainActivity::class.java).use {
-            regle.onNodeWithText("Sign in").assertIsDisplayed()
-            regle.onNodeWithText("Server address").assertIsDisplayed()
+            regle.onNodeWithText("Server address").performScrollTo().assertIsDisplayed()
+            regle.onNodeWithText("Log in").performScrollTo().assertIsDisplayed()
         }
     }
 
@@ -34,7 +35,7 @@ class LancementTest {
         val envoi = Intent(ApplicationProvider.getApplicationContext(), MainActivity::class.java)
             .setAction(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, "Une idée à noter")
         ActivityScenario.launch<MainActivity>(envoi).use {
-            regle.onNodeWithText("Sign in").assertIsDisplayed()
+            regle.onNodeWithText("Log in").performScrollTo().assertIsDisplayed()
         }
     }
 }
