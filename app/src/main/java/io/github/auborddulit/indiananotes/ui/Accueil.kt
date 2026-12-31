@@ -48,7 +48,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.github.auborddulit.indiananotes.R
 import io.github.auborddulit.indiananotes.donnees.Preferences
@@ -58,11 +58,14 @@ import io.github.auborddulit.indiananotes.notes.Periode
 import io.github.auborddulit.indiananotes.sync.ErreurSync
 import io.github.auborddulit.indiananotes.systeme.EtatReseau
 import io.github.auborddulit.indiananotes.systeme.EtatSynchro
+import io.github.auborddulit.kit.ActionPanneau
 import io.github.auborddulit.kit.BoutonFlottant
 import io.github.auborddulit.kit.BoutonRond
+import io.github.auborddulit.kit.EcranVide
 import io.github.auborddulit.kit.EnTeteAccueil
 import io.github.auborddulit.kit.Kit
 import io.github.auborddulit.kit.KitIcones
+import io.github.auborddulit.kit.PanneauActions
 import io.github.auborddulit.kit.TitreSection
 import java.time.DayOfWeek
 import java.time.ZoneId
@@ -91,7 +94,11 @@ private sealed interface Element {
     data class Carte(val note: Note, val place: Place) : Element
 }
 
-/** L'accueil : les notes en tuiles ou en liste, les filtres, la recherche, le bouton « Écrire ». */
+/**
+ * L'accueil : les notes en tuiles ou en liste, les filtres, la recherche, le bouton « Écrire ».
+ *
+ * @param hauteurBandeau la place que prend le bandeau du bas : le bouton « Écrire » remonte d'autant
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun EcranAccueil(
@@ -101,8 +108,8 @@ fun EcranAccueil(
     reseau: EtatReseau,
     actions: ActionsAccueil,
     modifier: Modifier = Modifier,
+    hauteurBandeau: Dp = 0.dp,
 ) {
-    val c = Kit.couleurs
     var cleFiltre by rememberSaveable { mutableStateOf("") }
     var choisies by rememberSaveable { mutableStateOf(longArrayOf()) }
     var selection by rememberSaveable { mutableStateOf(false) }
@@ -156,12 +163,13 @@ fun EcranAccueil(
             }
             BarreChercher(actions.onRecherche)
             Espace(8)
-            Filtres(filtre, categories, prefs.couleurs, { cleFiltre = it.cle() }, onAppuiLong = actions.onFicheCategorie)
+            // Sans aucune note, il n'y a rien à filtrer.
+            if (visibles.isNotEmpty()) Filtres(filtre, categories, prefs.couleurs, { cleFiltre = it.cle() }, onAppuiLong = actions.onFicheCategorie)
             PullToRefreshBox(isRefreshing = tire, onRefresh = { tire = true; actions.onSynchroniser() }, modifier = Modifier.weight(1f)) {
                 if (montrees.isEmpty()) {
                     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
                         CarteEtat(synchro, reseau, actions, Modifier.padding(horizontal = 12.dp, vertical = 4.dp))
-                        AucuneNote(aucuneDuTout = visibles.isEmpty(), onEcrire = { actions.onEcrire((filtre as? Filtre.Categorie)?.nom.orEmpty()) })
+                        AucuneNote(aucuneDuTout = visibles.isEmpty())
                     }
                 } else {
                     LazyVerticalStaggeredGrid(
@@ -194,29 +202,32 @@ fun EcranAccueil(
                 }
             }
         }
-        if (!selection && visibles.isNotEmpty()) {
+        if (!selection) {
             BoutonFlottant(
                 stringResource(R.string.accueil_ecrire), { actions.onEcrire((filtre as? Filtre.Categorie)?.nom.orEmpty()) },
-                Modifier.align(Alignment.BottomEnd).padding(16.dp),
+                Modifier.align(Alignment.BottomEnd).padding(end = 16.dp, bottom = 16.dp + hauteurBandeau),
             )
         }
     }
 
     val notePanneau = panneau?.let { id -> visibles.firstOrNull { it.id == id } }
     if (notePanneau != null) {
-        Panneau(onFermer = { panneau = null }) {
-            TitrePanneau(titreDe(notePanneau)) { if (notePanneau.categorie.isNotEmpty()) PastilleCategorie(notePanneau.categorie, prefs.couleurs) }
-            val un = setOf(notePanneau.id)
-            LignePanneau(
-                if (notePanneau.favori) Icones.EtoilePleine else Icones.Etoile,
-                stringResource(if (notePanneau.favori) R.string.note_retirer_favori else R.string.note_mettre_favori),
-                { panneau = null; actions.onFavori(un, !notePanneau.favori) },
-            )
-            LignePanneau(Icones.Etiquette, stringResource(R.string.note_changer_categorie), { panneau = null; actions.onCategorie(un) })
-            LignePanneau(Icones.Partager, stringResource(R.string.note_partager), { panneau = null; actions.onPartager(notePanneau) })
-            LignePanneau(Icones.Selection, stringResource(R.string.note_selectionner), { panneau = null; selection = true; choisies = longArrayOf(notePanneau.id) })
-            LignePanneau(Icones.Corbeille, stringResource(R.string.note_supprimer), { panneau = null; actions.onSupprimer(un) }, couleur = c.erreur)
-        }
+        val un = setOf(notePanneau.id)
+        PanneauActions(
+            titreDe(notePanneau),
+            listOf(
+                ActionPanneau(
+                    stringResource(if (notePanneau.favori) R.string.note_retirer_favori else R.string.note_mettre_favori),
+                    if (notePanneau.favori) Icones.EtoilePleine else Icones.Etoile,
+                ) { actions.onFavori(un, !notePanneau.favori) },
+                ActionPanneau(stringResource(R.string.note_changer_categorie), KitIcones.Etiquette) { actions.onCategorie(un) },
+                ActionPanneau(stringResource(R.string.note_partager), KitIcones.Partager) { actions.onPartager(notePanneau) },
+                ActionPanneau(stringResource(R.string.note_selectionner), Icones.Selection) { selection = true; choisies = longArrayOf(notePanneau.id) },
+                ActionPanneau(stringResource(R.string.note_supprimer), KitIcones.Supprimer, efface = true) { actions.onSupprimer(un) },
+            ),
+            onFermer = { panneau = null },
+            sousTitre = listOf(notePanneau.categorie, dateDe(notePanneau.modifie, FormeDate.LISTE)).filter { it.isNotEmpty() }.joinToString(" · "),
+        )
     }
 }
 
@@ -279,8 +290,8 @@ private fun EnTeteSelection(nombre: Int, tousFavoris: Boolean, onFermer: () -> U
                 contentDescription = stringResource(if (tousFavoris) R.string.note_retirer_favori else R.string.note_mettre_favori),
             )
         }
-        IconButton(onClick = onCategorie, enabled = nombre > 0) { Icon(Icones.Etiquette, contentDescription = stringResource(R.string.note_changer_categorie), tint = c.texte) }
-        IconButton(onClick = onSupprimer, enabled = nombre > 0) { Icon(Icones.Corbeille, contentDescription = stringResource(R.string.note_supprimer), tint = c.erreur) }
+        IconButton(onClick = onCategorie, enabled = nombre > 0) { Icon(KitIcones.Etiquette, contentDescription = stringResource(R.string.note_changer_categorie), tint = c.texte) }
+        IconButton(onClick = onSupprimer, enabled = nombre > 0) { Icon(KitIcones.Supprimer, contentDescription = stringResource(R.string.note_supprimer), tint = c.erreur) }
     }
 }
 
@@ -322,25 +333,9 @@ private fun CarteEtat(synchro: EtatSynchro, reseau: EtatReseau, actions: Actions
     }
 }
 
-/** L'écran « Aucune note ». */
+/** Rien à montrer : aucune note du tout, ou aucune pour ce filtre. */
 @Composable
-private fun AucuneNote(aucuneDuTout: Boolean, onEcrire: () -> Unit) {
-    val c = Kit.couleurs
-    Column(Modifier.fillMaxWidth().padding(start = 40.dp, end = 40.dp, top = 120.dp, bottom = 40.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-        Icon(painterResource(R.drawable.ic_trait), contentDescription = null, tint = c.texteSecondaire, modifier = Modifier.size(72.dp))
-        Espace(12)
-        Text(
-            stringResource(R.string.vide_titre), style = MaterialTheme.typography.titleLarge, color = c.texte, textAlign = TextAlign.Center,
-            modifier = Modifier.semantics { heading() },
-        )
-        Espace(8)
-        Text(
-            stringResource(if (aucuneDuTout) R.string.vide_phrase else R.string.vide_phrase_filtre),
-            style = MaterialTheme.typography.bodyLarge, color = c.texteSecondaire, textAlign = TextAlign.Center,
-        )
-        if (aucuneDuTout) {
-            Espace(20)
-            io.github.auborddulit.kit.BoutonPrincipal(stringResource(R.string.vide_ecrire), onEcrire, Modifier.width(200.dp))
-        }
-    }
-}
+private fun AucuneNote(aucuneDuTout: Boolean) = EcranVide(
+    painterResource(R.drawable.ic_trait), stringResource(R.string.vide_titre), Modifier.padding(top = 96.dp),
+    texte = stringResource(if (aucuneDuTout) R.string.vide_phrase else R.string.vide_phrase_filtre),
+)

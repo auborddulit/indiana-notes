@@ -9,18 +9,24 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.longClick
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
 import androidx.test.core.app.ApplicationProvider
 import io.github.auborddulit.indiananotes.notes.Note
 import io.github.auborddulit.kit.Accent
+import io.github.auborddulit.kit.Journal
 import io.github.auborddulit.kit.Kit
 import io.github.auborddulit.kit.KitTheme
 import io.github.auborddulit.kit.ModeTheme
+import java.io.File
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TestWatcher
@@ -32,8 +38,8 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
 /**
- * Deux choix du propriétaire essayés comme sur un téléphone : la fenêtre « Cette note a changé à
- * deux endroits », et l'appui long sur une pastille de filtre. Données inventées.
+ * Des choix du propriétaire essayés comme sur un téléphone : la fenêtre « Cette note a changé à
+ * deux endroits », les pastilles de filtre, le panneau d'une note, l'accueil vide. Données inventées.
  */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -111,5 +117,42 @@ class ChoixALEcranTest {
         montrer { Filtres(Filtre.Toutes, listOf("Perso"), emptyMap(), { filtres += it }) }
         regle.onNodeWithText("Perso").performClick()
         assertEquals(listOf<Filtre>(Filtre.Categorie("Perso")), filtres)
+    }
+
+    @Test fun `toucher la categorie choisie revient a toutes les notes`() {
+        val filtres = ArrayList<Filtre>()
+        montrer { Filtres(Filtre.Categorie("Perso"), listOf("Perso"), emptyMap(), { filtres += it }) }
+        regle.onNodeWithText("Perso").assertIsSelected().performClick()
+        assertEquals(listOf<Filtre>(Filtre.Toutes), filtres)
+    }
+
+    @Test fun `l'appui long sur une note ouvre ses actions, et chacune se fait une fois le panneau ferme`() {
+        val supprimees = ArrayList<Set<Long>>()
+        montrer { EcranAccueil(Exemples.notes, Exemples.prefs, Exemples.synchro, Exemples.enLigne, ActionsAccueil(onSupprimer = { supprimees += it })) }
+        regle.onNodeWithText("Livres à lire", substring = true).performTouchInput { longClick() }
+        regle.waitForIdle()
+        regle.onNodeWithText("Changer de catégorie").assertIsDisplayed()
+        regle.onNodeWithText("Supprimer").performClick()
+        regle.waitForIdle()
+        assertEquals(listOf(setOf(6L)), supprimees)
+        regle.onNodeWithText("Changer de catégorie").assertDoesNotExist()
+    }
+
+    @Test fun `sans aucune note, pas de filtres, et on peut ecrire`() {
+        val ecrites = ArrayList<String>()
+        montrer { EcranAccueil(emptyList(), Exemples.prefs, Exemples.synchro, Exemples.enLigne, ActionsAccueil(onEcrire = { ecrites += it })) }
+        regle.onNodeWithText("Toutes").assertDoesNotExist()
+        regle.onNodeWithContentDescription("Écrire").performClick()
+        assertEquals(listOf(""), ecrites)
+    }
+
+    /** Le vrai `CHANGELOG.md`, lu par le kit comme dans l'écran « Quoi de neuf ». */
+    @Test fun `le journal du depot a les memes lignes dans les deux langues`() {
+        val texte = File("../CHANGELOG.md").readText()
+        val fr = Journal.lire(texte, francais = true)
+        val en = Journal.lire(texte, francais = false)
+        assertTrue(fr.isNotEmpty())
+        assertEquals(fr.map { it.changements.size }, en.map { it.changements.size })
+        assertNotEquals(fr, en)
     }
 }

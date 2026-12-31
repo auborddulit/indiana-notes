@@ -2,6 +2,7 @@ package io.github.auborddulit.indiananotes
 
 import android.app.Activity
 import android.app.KeyguardManager
+import android.content.Context
 import android.content.Intent
 import android.graphics.Color
 import android.hardware.biometrics.BiometricManager
@@ -27,6 +28,7 @@ import io.github.auborddulit.indiananotes.ui.Appli
 import io.github.auborddulit.indiananotes.ui.Garde
 import io.github.auborddulit.kit.Kit
 import io.github.auborddulit.kit.KitTheme
+import io.github.auborddulit.kit.LangueAppli
 
 /** L'état du verrou, gardé tant que l'app est en mémoire : au lancement, elle est verrouillée. */
 private object Verrou {
@@ -49,6 +51,9 @@ class MainActivity : ComponentActivity() {
 
     private val clavier: KeyguardManager? get() = getSystemService(KeyguardManager::class.java)
     private val verrouPossible: Boolean get() = clavier?.isDeviceSecure == true
+
+    /** Avant Android 13, le kit applique lui-même la langue choisie dans les réglages. */
+    override fun attachBaseContext(base: Context) = super.attachBaseContext(LangueAppli.habiller(base))
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)

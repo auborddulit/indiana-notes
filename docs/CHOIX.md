@@ -86,8 +86,8 @@ Trois groupes : [ce qui se voit à l'écran](#1-ce-qui-se-voit-à-lécran), [le 
 
 ### 1.11 Le bandeau du bas (« Note supprimée · Annuler »)
 
-- **Choisi :** fond sombre en thème clair, fond clair en thème sombre (les couleurs du kit, inversées), il reste 6 secondes (plus longtemps si le téléphone est réglé pour l'accessibilité). Il sert aussi aux messages de la synchronisation (« a changé ici et ailleurs : les deux versions sont gardées »).
-- **Pourquoi :** le kit n'a pas encore de bandeau ; celui-ci suit la maquette 11.
+- **Choisi :** fond sombre en thème clair, fond clair en thème sombre (les couleurs du kit, inversées), il reste 8 secondes (plus longtemps si le téléphone est réglé pour l'accessibilité). Il sert aussi aux messages de la synchronisation (« a changé ici et ailleurs : les deux versions sont gardées »).
+- **Pourquoi :** c'est le bandeau du kit (§ 7).
 - **À changer :** facile.
 
 ### 1.12 Le surlignage dans la recherche
@@ -106,14 +106,12 @@ Ces écrans n'avaient pas de maquette. Ils reprennent les composants des écrans
 - **La fenêtre « Cette note a changé à deux endroits »** (2.5) : validée sur maquette, rangée depuis dans `docs/maquettes/19-deux-versions.png`.
 - **La confirmation de déconnexion :** une boîte « Se déconnecter ? Tes notes seront effacées de ce téléphone. Elles restent sur ton serveur Nextcloud. », avec en rouge le nombre de changements pas encore envoyés s'il y en a.
 - **Le panneau du lien** (1.2) et **le panneau « Changer de catégorie »** (1.4).
-- **« Quoi de neuf » et « Bibliothèques » :** deux listes simples, comme dans The French Tchou.
 - **À changer :** facile pour chacun.
 
-### 1.14 La langue ne se choisit dans l'app qu'à partir d'Android 13
+### 1.14 La langue se choisit dans l'app sur tous les Android
 
-- **Choisi :** la section « Langue » des réglages n'apparaît que sur Android 13 et plus récent. Avant, l'app suit la langue du téléphone.
-- **Pourquoi :** Android ne sait garder une langue par app que depuis sa version 13 ; c'est aussi ce que fait The French Tchou. Le faire nous-mêmes demande du code fragile.
-- **Autres possibilités :** garder le choix dans l'app et l'appliquer à la main sur les anciens Android.
+- **Choisi :** la section « Langue » vient du kit. Android 13 et plus garde le choix ; avant, c'est le kit qui le garde et l'applique.
+- **Pourquoi :** le même réglage dans toutes les apps (§ 7). Avant, l'app ne le proposait pas sur les anciens Android.
 - **Ce que ça change pour toi :** rien sur un téléphone récent (CalyxOS est à jour).
 - **À changer :** moyen.
 
@@ -215,7 +213,7 @@ Ces écrans n'avaient pas de maquette. Ils reprennent les composants des écrans
 
 ### 2.7 Supprimer et annuler
 
-- **Choisi :** tu as 6 secondes pour annuler. Si tu fermes l'app pendant ce temps, la suppression est confirmée à l'ouverture suivante. Un deuxième bandeau confirme la suppression précédente.
+- **Choisi :** tu as 8 secondes pour annuler. Si tu fermes l'app pendant ce temps, la suppression est confirmée à l'ouverture suivante. Un deuxième bandeau confirme la suppression précédente.
 - **À changer :** facile.
 
 ### 2.8 « Seulement en Wi-Fi »
@@ -389,8 +387,7 @@ Elles viennent du prototype ; celles-ci n'étaient pas dans la liste du § 6.6 :
 | 4, 5 (cases) | Les cases de l'éditeur ont des coins un peu plus ronds, et leur zone d'appui fait 48 dp de large mais seulement la hauteur de la ligne. | Deux cases qui se suivent ne doivent pas se chevaucher. C'est en dessous de la règle des 48 dp en hauteur. |
 | 7 (Markdown) | Pas d'espace en plus au-dessus des titres, et la barre verticale des citations n'est pas dessinée : la ligne est seulement en italique gris. | Le mode Markdown montre le texte brut, ligne à ligne. |
 | 8 (catégorie) | Le champ « Nom » est gris avec un contour, pas blanc. | Un seul modèle de champ de saisie dans toute l'app. |
-| 12 (réglages) | « Langue » absente avant Android 13. | Voir 1.14. |
-| 13 (À propos) | Le texte « Ce que l'app envoie » est sur deux lignes à titre et sous-titre, sans gras au milieu d'une phrase. L'adresse du code source est sous le titre. | Composants du kit. |
+| 9, 11, 13, 15 | Le panneau d'une note, le bandeau, À propos et l'accueil vide suivent les maquettes 14 à 20 du kit. | Voir § 7. |
 | 14 (connexion) | Le champ d'adresse est vide, avec `https://cloud.exemple.org` en exemple grisé. | Une adresse d'exemple ne doit pas être envoyée par erreur. |
 
 Les autres écrans ont été comparés aux maquettes à partir d'images fabriquées par les essais (clair et sombre), pas sur un téléphone.
@@ -398,7 +395,6 @@ Les autres écrans ont été comparés aux maquettes à partir d'images fabriqu�
 ### 4.2 Ce qui diffère du cahier des charges
 
 - **§ 8.2 Synchronisation « de temps en temps en arrière-plan » :** retirée à ta demande (2.4).
-- **§ 9.1 Langue :** seulement à partir d'Android 13 (1.14).
 - **§ 9.1 Taille du texte :** l'éditeur seulement (1.15).
 - **§ 6.2 :** les listes numérotées et le texte barré sont mis en forme en plus (1.18).
 - **§ 6.5 :** la bulle contient aussi couper, copier, coller (1.1).
@@ -407,15 +403,13 @@ Les autres écrans ont été comparés aux maquettes à partir d'images fabriqu�
 
 ### 4.3 Ce qui manque au kit (contourné dans l'app, tickets à ouvrir)
 
-Les cinq tickets sont rédigés dans [`TICKETS-KIT.md`](TICKETS-KIT.md), prêts à être ouverts dans le dépôt du kit. Aucun n'a été ouvert.
+Les tickets restants sont rédigés dans [`TICKETS-KIT.md`](TICKETS-KIT.md), prêts à être ouverts dans le dépôt du kit. Aucun n'a été ouvert.
 
 Le kit n'a pas été modifié. Chaque contournement prend ses couleurs dans le kit et porte un commentaire dans le code.
 
 1. **Carte teintée** : ticket existant `kit-graphisme-app#10`. Contournée par le composant `TuileNote`.
-2. **Bandeau du bas** avec action (« Note supprimée · Annuler ») : composant `BandeauEnBas`.
-3. **Couleur de surlignage** (recherche) : la teinte douce « Genêt » en attendant.
-4. **Icônes** : étoile, corbeille, étiquette, partager, fermer, liste, tuiles, lien, code, citation, case, annuler, rétablir, hors ligne, verrou.
-5. **Champ de saisie** d'une ligne, **pastille de filtre**, **panneau du bas** avec ses lignes : communs à beaucoup d'apps, écrits ici.
+2. **Couleur de surlignage** (recherche) : la teinte douce « Genêt » en attendant.
+3. **Icônes** : étoile pleine, fermer, liste, tuiles, lien, code, citation, case, annuler, rétablir, hors ligne, verrou.
 
 ### 4.4 Ce qui n'est pas fait, ou pas vérifié
 
@@ -424,7 +418,6 @@ Le kit n'a pas été modifié. Chaque contournement prend ses couleurs dans le k
 - Le verrou (code, empreinte), le chiffrement du mot de passe d'application et l'ouverture du navigateur pour la connexion ne peuvent pas être essayés hors d'un téléphone.
 - La fenêtre « Cette note a changé à deux endroits » a été essayée bouton par bouton et contre un faux serveur, mais pas dans une vraie situation de conflit sur un téléphone.
 - TalkBack et les très grandes tailles de police n'ont pas été essayés ; les descriptions des boutons sont en place.
-- Le contraste du mot « Annuler » dans le bandeau n'a pas été calculé (les autres couleurs sont celles du kit, déjà vérifiées).
 - Les adresses tapées dans une note ne sont pas cliquables tant qu'on n'en fait pas un lien.
 - Pas de mise en page particulière pour tablette ou pour le téléphone couché.
 - Pas de widget, pas de pièces jointes, pas d'images affichées (hors cahier des charges).
@@ -446,3 +439,17 @@ Le kit n'a pas été modifié. Chaque contournement prend ses couleurs dans le k
 - **Sécurité :** les certificats que l'utilisateur a installés lui-même sur le téléphone sont acceptés, pour les serveurs de maison. C'est la règle du kit, décidée par le propriétaire le 30 décembre 2026.
 - **Gardé dans l'app :** la carte d'état de l'accueil, qui sert aussi pour le hors ligne et les pannes, et le champ de saisie des liens et des catégories.
 - **À changer :** coûteux, puisque le mécanisme de l'app a été retiré.
+
+## 7. Les écrans communs du kit (31 décembre 2026)
+
+- **Choisi :** À propos, « Quoi de neuf », la langue, le bandeau, le panneau du bas, l'accueil vide et la rangée de filtres viennent du kit, d'après ses maquettes 14 à 20, validées par le propriétaire.
+- **Pourquoi :** les mêmes écrans dans toutes les apps. Indiana Notes est la première à s'en servir.
+- **Ce qui change à l'écran :**
+  - le filtre choisi prend la couleur de sa catégorie (demandé par le propriétaire) ;
+  - les bibliothèques se déplient dans À propos, au lieu d'un écran à part ;
+  - le bandeau reste 8 secondes au lieu de 6 quand il propose « Annuler », se chasse du doigt, et le bouton « Écrire » remonte au-dessus ;
+  - sans aucune note, l'accueil n'a plus la rangée de filtres, et le bouton « Écrire » du coin remplace celui du milieu ;
+  - le panneau d'une note montre sa catégorie et sa date sous le titre.
+- **Chasser le bandeau du doigt confirme la suppression**, comme quand il part tout seul.
+- **Gardé dans l'app :** la liste des catégories, avec son crayon et son bouton « Nouvelle catégorie », dans un panneau du kit.
+- **À changer :** facile pour les textes ; le reste se change dans le kit.

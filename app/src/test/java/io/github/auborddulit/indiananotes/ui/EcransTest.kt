@@ -31,6 +31,7 @@ import io.github.auborddulit.indiananotes.ui.editeur.NoteOuverte
 import io.github.auborddulit.kit.Accent
 import io.github.auborddulit.kit.BoiteDeconnexion
 import io.github.auborddulit.kit.EcranConnexion
+import io.github.auborddulit.kit.EcranQuoiDeNeuf
 import io.github.auborddulit.kit.ErreurConnexion
 import io.github.auborddulit.kit.EtatConnexion
 import io.github.auborddulit.kit.Kit
@@ -158,12 +159,10 @@ class EcransTest {
     }
 
     @Test fun `a propos`() = dessiner("13-a-propos") {
-        EcranAPropos("0.1.0", Exemples.compte.hote, onNouveautes = {}, onBibliotheques = {}, onLien = {}, onRetour = {})
+        EcranAPropos("0.1.0", Exemples.compte.hote, onNouveautes = {}, onRetour = {})
     }
 
-    @Test fun bibliotheques() = dessiner("13-bibliotheques") { EcranBibliotheques(onLien = {}, onRetour = {}) }
-
-    @Test fun `quoi de neuf`() = dessiner("13-quoi-de-neuf") { EcranNouveautes(onRetour = {}) }
+    @Test fun `quoi de neuf`() = dessiner("13-quoi-de-neuf") { EcranQuoiDeNeuf(onRetour = {}) }
 
     /** L'écran du kit, avec les mots d'Indiana Notes, comme le montre [Appli]. */
     @Composable private fun Connexion(etat: EtatConnexion, adresse: String = "", onFermer: (() -> Unit)? = null) = EcranConnexion(

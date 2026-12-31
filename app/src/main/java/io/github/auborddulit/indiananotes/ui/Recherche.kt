@@ -157,7 +157,7 @@ private fun ChoixDuTri(tri: Tri, onTri: (Tri) -> Unit) {
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(nomDuTri(tri), color = c.accent, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
-            Icon(Icones.ChevronBas, contentDescription = null, tint = c.accent, modifier = Modifier.padding(start = 6.dp).size(18.dp))
+            Icon(KitIcones.Bas, contentDescription = null, tint = c.accent, modifier = Modifier.padding(start = 6.dp).size(18.dp))
         }
         DropdownMenu(expanded = ouvert, onDismissRequest = { ouvert = false }, containerColor = c.fond) {
             Tri.entries.forEach { t ->

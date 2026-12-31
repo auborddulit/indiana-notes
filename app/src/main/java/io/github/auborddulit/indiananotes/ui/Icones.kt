@@ -21,9 +21,6 @@ object Icones {
     val Tuiles: ImageVector by lazy { icone("Tuiles", "M4.5 4.5h6v6h-6zM13.5 4.5h6v6h-6zM4.5 13.5h6v6h-6zM13.5 13.5h6v6h-6z") }
     val Liste: ImageVector by lazy { icone("Liste", "M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01") }
     val Fermer: ImageVector by lazy { icone("Fermer", "M6 6l12 12M18 6L6 18") }
-    val Corbeille: ImageVector by lazy { icone("Corbeille", "M4 7h16M9 7V4.5h6V7M6.5 7l1 12.5h9l1-12.5M10 11v5M14 11v5") }
-    val Etiquette: ImageVector by lazy { icone("Etiquette", "M3.5 12V4h8l9 9-8 8z", "M7.4 8h.01") }
-    val Partager: ImageVector by lazy { icone("Partager", "M12 15V4M8 7.5L12 4l4 3.5M5 12v7.5h14V12") }
     val Selection: ImageVector by lazy { icone("Selection", cercle(12f, 12f, 8.5f), "M8.3 12.3l2.6 2.6 4.8-5.2") }
     val Puces: ImageVector by lazy { Liste }
     val Case: ImageVector by lazy { icone("Case", "M7 4.5h10a2.5 2.5 0 0 1 2.5 2.5v10a2.5 2.5 0 0 1-2.5 2.5H7A2.5 2.5 0 0 1 4.5 17V7A2.5 2.5 0 0 1 7 4.5z", "M8.3 12.3l2.6 2.6 4.8-5.2") }
@@ -37,7 +34,6 @@ object Icones {
     }
     val HorsLigne: ImageVector by lazy { icone("HorsLigne", "M9.2 6.5A5.5 5.5 0 0 1 17 9.4a4.3 4.3 0 0 1 2.6 7.2M16 18H7a4 4 0 0 1-.9-7.9M4 4l16 16") }
     val Verrou: ImageVector by lazy { icone("Verrou", "M7.5 11V8a4.5 4.5 0 0 1 9 0v3M6 11h12v9H6z") }
-    val ChevronBas: ImageVector by lazy { icone("ChevronBas", "M6 9l6 6 6-6") }
 
     private fun cercle(cx: Float, cy: Float, r: Float) = "M${cx - r} ${cy}a$r $r 0 1 0 ${2 * r} 0a$r $r 0 1 0 ${-2 * r} 0z"
 

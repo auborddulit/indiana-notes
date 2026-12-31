@@ -5,6 +5,7 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import androidx.activity.compose.BackHandler
+import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.WindowInsets
@@ -12,12 +13,15 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
@@ -26,10 +30,10 @@ import androidx.compose.runtime.snapshots.SnapshotStateList
 import androidx.compose.runtime.toMutableStateList
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalAccessibilityManager
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModel
@@ -37,10 +41,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.auborddulit.indiananotes.BuildConfig
 import io.github.auborddulit.indiananotes.IndianaApp
 import io.github.auborddulit.indiananotes.R
-import io.github.auborddulit.indiananotes.donnees.Preferences
 import io.github.auborddulit.indiananotes.editeur.Editeur
 import io.github.auborddulit.indiananotes.markdown.Texte
-import io.github.auborddulit.indiananotes.notes.AEnvoyer
 import io.github.auborddulit.indiananotes.notes.Depot
 import io.github.auborddulit.indiananotes.notes.Etat
 import io.github.auborddulit.indiananotes.notes.Note
@@ -51,10 +53,14 @@ import io.github.auborddulit.indiananotes.ui.editeur.EtatChamp
 import io.github.auborddulit.indiananotes.ui.editeur.NoteOuverte
 import io.github.auborddulit.indiananotes.ui.editeur.auBout
 import io.github.auborddulit.kit.Accent
+import io.github.auborddulit.kit.BandeauHote
+import io.github.auborddulit.kit.EcranQuoiDeNeuf
 import io.github.auborddulit.kit.EtatConnexion
 import io.github.auborddulit.kit.Kit
+import io.github.auborddulit.kit.montrer
 import io.github.auborddulit.kit.nextcloud.EcranConnexionNextcloud
-import kotlinx.coroutines.delay
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.launch
 
 /**
  * Ce qui doit survivre à une rotation de l'écran : la note ouverte, avec son historique
@@ -68,9 +74,9 @@ class Garde : ViewModel() {
 }
 
 /** Les écrans empilés au-dessus de l'accueil. */
-enum class Ecran { RECHERCHE, EDITEUR, REGLAGES, A_PROPOS, BIBLIOTHEQUES, NOUVEAUTES }
+enum class Ecran { RECHERCHE, EDITEUR, REGLAGES, A_PROPOS, NOUVEAUTES }
 
-private val gardePile = listSaver<SnapshotStateList<Ecran>, Int>(save = { it.map { e -> e.ordinal } }, restore = { it.map { i -> Ecran.entries[i] }.toMutableStateList() })
+private val gardePile = listSaver<SnapshotStateList<Ecran>, Int>(save = { it.map { e -> e.ordinal } }, restore = { it.mapNotNull { i -> Ecran.entries.getOrNull(i) }.toMutableStateList() })
 
 fun Context.ouvrirLien(adresse: String) {
     try {
@@ -121,15 +127,15 @@ fun Appli(
 
     val pile = rememberSaveable(saver = gardePile) { mutableListOf<Ecran>().toMutableStateList() }
     val etats = rememberSaveableStateHolder()
-    var bandeau by remember { mutableStateOf<Bandeau?>(null) }
+    val bandeau = remember { SnackbarHostState() }
+    val portee = rememberCoroutineScope()
+    // Le message en cours : l'annuler le retire sans confirmer la suppression qu'il annonce.
+    var tacheBandeau by remember { mutableStateOf<Job?>(null) }
+    var hauteurBandeau by remember { mutableIntStateOf(0) }
     var categoriesPour by remember { mutableStateOf<Set<Long>?>(null) }
     var fiche by remember { mutableStateOf<String?>(null) }
     val suffixeCopie = stringResource(R.string.suffixe_autre_version)
 
-    fun montrer(nouveau: Bandeau) {
-        bandeau?.onFin?.invoke()
-        bandeau = nouveau
-    }
     fun retour() { if (pile.isNotEmpty()) pile.removeAt(pile.lastIndex) }
     fun ouvrir(ouverte: NoteOuverte) {
         garde.ouverte = ouverte
@@ -148,21 +154,11 @@ fun Appli(
     fun supprimer(ids: Set<Long>) {
         if (ids.isEmpty()) return
         depot.supprimerEnAttente(ids)
-        montrer(
-            Bandeau(
-                if (ids.size == 1) messageSupprimee else messageSupprimees.format(ids.size), annuler,
-                onAction = { depot.annulerSuppression(ids) }, onFin = { depot.confirmerSuppression(ids) },
-            ),
-        )
-    }
-
-    // Le bandeau part tout seul ; la suppression n'est envoyée au serveur qu'à ce moment-là.
-    val accessibilite = LocalAccessibilityManager.current
-    LaunchedEffect(bandeau) {
-        val actuel = bandeau ?: return@LaunchedEffect
-        delay(accessibilite?.calculateRecommendedTimeoutMillis(6000, containsText = true, containsControls = actuel.action != null) ?: 6000)
-        actuel.onFin()
-        if (bandeau === actuel) bandeau = null
+        tacheBandeau = portee.launch {
+            // Le bandeau part tout seul, ou un autre le remplace : la suppression n'est envoyée au serveur qu'à ce moment-là.
+            val annulee = bandeau.montrer(if (ids.size == 1) messageSupprimee else messageSupprimees.format(ids.size), action = annuler)
+            if (annulee) depot.annulerSuppression(ids) else depot.confirmerSuppression(ids)
+        }
     }
 
     // Une note changée ici et ailleurs : la question « laquelle garder ? » attend son tour (voir en bas).
@@ -181,9 +177,11 @@ fun Appli(
         is Avis.SuppressionAnnulee -> stringResource(R.string.avis_suppression_annulee, premierAvis.titre)
         is Avis.CopieLectureSeule -> stringResource(R.string.avis_lecture_seule, premierAvis.titre)
     }
-    LaunchedEffect(premierAvis, bandeau == null) {
-        if (premierAvis != null && texteAvis != null && bandeau == null) {
-            bandeau = Bandeau(texteAvis)
+    val libre = bandeau.currentSnackbarData == null
+    LaunchedEffect(premierAvis, libre) {
+        if (premierAvis != null && texteAvis != null && libre) {
+            // Une phrase entière à lire : le bandeau reste plus longtemps.
+            portee.launch { bandeau.montrer(texteAvis, long = true) }
             session.avisLus(listOf(premierAvis))
         }
     }
@@ -232,6 +230,7 @@ fun Appli(
                                 onSupprimer = ::supprimer,
                                 onFicheCategorie = { nom -> fiche = nom },
                             ),
+                            hauteurBandeau = with(LocalDensity.current) { hauteurBandeau.toDp() },
                         )
                         Ecran.RECHERCHE -> EcranRecherche(
                             notes, prefs, onRetour = ::retour, onOuvrir = ::ouvrirNote,
@@ -294,24 +293,23 @@ fun Appli(
                         Ecran.REGLAGES -> EcranReglages(
                             prefs, compte, BuildConfig.VERSION_NAME, enAttente = remember(notes) { depot.enAttente() }, verrouPossible = verrouPossible,
                             onChanger = { app.reglages.changer(it) },
-                            onDeconnecter = { pile.clear(); garde.ouverte = null; garde.questions.clear(); bandeau = null; session.deconnecter { } },
+                            onDeconnecter = { pile.clear(); garde.ouverte = null; garde.questions.clear(); tacheBandeau?.cancel(); session.deconnecter { } },
                             onAPropos = { pile.add(Ecran.A_PROPOS) }, onRetour = ::retour,
                         )
                         Ecran.A_PROPOS -> EcranAPropos(
                             BuildConfig.VERSION_NAME, compte?.hote, onNouveautes = { pile.add(Ecran.NOUVEAUTES) },
-                            onBibliotheques = { pile.add(Ecran.BIBLIOTHEQUES) }, onLien = { contexte.ouvrirLien(it) }, onRetour = ::retour,
+                            onRetour = ::retour,
                         )
-                        Ecran.BIBLIOTHEQUES -> EcranBibliotheques(onLien = { contexte.ouvrirLien(it) }, onRetour = ::retour)
-                        Ecran.NOUVEAUTES -> EcranNouveautes(onRetour = ::retour)
+                        Ecran.NOUVEAUTES -> EcranQuoiDeNeuf(onRetour = ::retour)
                     }
                 }
-                bandeau?.let { b ->
-                    BandeauEnBas(
-                        b, onAction = { b.onAction(); bandeau = null },
-                        // Sur l'accueil, le bandeau se place au-dessus du bouton « Écrire ».
-                        Modifier.align(Alignment.BottomCenter).padding(start = 16.dp, end = 16.dp, bottom = if (ecran == null) 88.dp else 76.dp),
-                    )
-                }
+                // Sur l'accueil, le bouton « Écrire » remonte au-dessus du bandeau. Dans l'éditeur, il laisse voir la barre d'outils.
+                BandeauHote(
+                    bandeau,
+                    Modifier.align(Alignment.BottomCenter).padding(bottom = if (ecran == Ecran.EDITEUR) 76.dp else 16.dp)
+                        .onSizeChanged { hauteurBandeau = it.height }.animateContentSize(),
+                    ecartAuDessus = 16.dp,
+                )
             }
         }
     }
