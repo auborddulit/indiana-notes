@@ -22,7 +22,6 @@
     <string name="vide_titre">Rien à voir ici, pour l’instant</string>
     <string name="vide_phrase">Écris ta première note : une idée, une liste de courses, un pense-bête.</string>
     <string name="vide_phrase_filtre">Aucune note ne correspond à ce filtre.</string>
-    <string name="vide_ecrire">Écrire une note</string>
     <string name="cases_cochees">%1$d sur %2$d cochés</string>
 
     <string name="date_hier">hier</string>
@@ -142,21 +141,13 @@
     <string name="reglages_taille">Taille du texte</string>
     <string name="reglages_taille_petit">Petit</string>
     <string name="reglages_taille_grand">Grand</string>
-    <string name="langue_aide">« Système » suit la langue de ton téléphone.</string>
     <string name="deconnexion_texte">Tes notes seront effacées de ce téléphone. Elles restent sur ton serveur Nextcloud.</string>
 
     <string name="apropos_envoi_notes">Tes notes vont vers ton serveur Nextcloud</string>
     <string name="apropos_envoi_notes_detail">Pour les synchroniser entre tes appareils.</string>
     <string name="apropos_envoi_notes_detail_hote">%1$s, pour les synchroniser entre tes appareils.</string>
-    <string name="apropos_envoi_rien">Rien d’autre ne sort du téléphone</string>
-    <string name="apropos_envoi_rien_detail">Pas de statistiques, pas de publicité.</string>
-    <string name="apropos_licence_source_auteur">Licence, code source, auteur</string>
-    <string name="apropos_bibliotheques_titre">Bibliothèques utilisées</string>
-    <string name="apropos_bibliotheques_voir">Voir les bibliothèques et leurs licences</string>
-    <string name="apropos_credits">Crédits</string>
-    <string name="apropos_credit_notes">D’après Nextcloud Notes pour Android (GPL-3.0) et ses contributeurs.</string>
-    <string name="apropos_credit_style">Icône au style Arcticons. Police Outfit pour le nom.</string>
-    <string name="nouveautes_vide">Rien à montrer pour l’instant.</string>
+    <string name="apropos_credit_notes">L’app d’origine, GPL-3.0, et ses contributeurs.</string>
+    <string name="apropos_credit_icone">Le style de l’icône.</string>
 
     <plurals name="nombre_notes">
         <item quantity="one">%1$d note</item>

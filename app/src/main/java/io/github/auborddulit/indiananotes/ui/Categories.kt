@@ -36,6 +36,7 @@ import io.github.auborddulit.kit.BoutonPrincipal
 import io.github.auborddulit.kit.BoutonSecondaire
 import io.github.auborddulit.kit.Kit
 import io.github.auborddulit.kit.KitIcones
+import io.github.auborddulit.kit.Panneau
 import io.github.auborddulit.kit.base.R as KitR
 import io.github.auborddulit.kit.teintesFixes
 
@@ -58,8 +59,7 @@ fun PanneauCategories(
     onFermer: () -> Unit,
 ) {
     val c = Kit.couleurs
-    Panneau(onFermer) {
-        TitrePanneau(stringResource(R.string.note_changer_categorie))
+    Panneau(stringResource(R.string.note_changer_categorie), onFermer) {
         @Composable
         fun marque(choisie: Boolean) {
             if (choisie) Icon(KitIcones.Fait, contentDescription = stringResource(R.string.categorie_actuelle), tint = c.accent, modifier = Modifier.padding(end = 12.dp).size(22.dp))
@@ -96,9 +96,8 @@ fun FicheCategorie(
     var cle by rememberSaveable(nom) { mutableStateOf(couleurs[nom]?.takeIf { it != Accent.SYSTEME }?.cle.orEmpty()) }
     val couleur = COULEURS_DE_CATEGORIE.firstOrNull { it?.cle == cle }
     val propre = saisie.trim().trim('/')
-    Panneau(onFermer) {
-        TitrePanneau(stringResource(R.string.categorie_titre))
-        Column(Modifier.padding(horizontal = 24.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Panneau(stringResource(R.string.categorie_titre), onFermer) {
+        Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             val etiquetteNom = stringResource(R.string.categorie_nom)
             Text(etiquetteNom, style = MaterialTheme.typography.labelMedium, color = c.texteSecondaire)
             ChampTexte(saisie, { saisie = it }, stringResource(R.string.categorie_nom_exemple), Modifier.semantics { contentDescription = etiquetteNom })

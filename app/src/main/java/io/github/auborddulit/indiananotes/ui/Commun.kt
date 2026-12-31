@@ -4,41 +4,24 @@ import android.text.format.DateFormat
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.combinedClickable
-import androidx.compose.foundation.horizontalScroll
-import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.selection.selectable
-import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -47,14 +30,8 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.selected
-import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.liveRegion
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
@@ -63,7 +40,9 @@ import io.github.auborddulit.indiananotes.R
 import io.github.auborddulit.indiananotes.notes.Dates
 import io.github.auborddulit.indiananotes.notes.Proximite
 import io.github.auborddulit.kit.Accent
+import io.github.auborddulit.kit.Filtre as FiltreDuKit
 import io.github.auborddulit.kit.Kit
+import io.github.auborddulit.kit.RangeeFiltres
 import io.github.auborddulit.kit.Teintes
 import io.github.auborddulit.kit.teintesFixes
 import java.time.Instant
@@ -134,52 +113,19 @@ fun Filtres(
     filtre: Filtre, categories: List<String>, couleurs: Map<String, Accent>, onFiltre: (Filtre) -> Unit, modifier: Modifier = Modifier,
     onAppuiLong: ((categorie: String) -> Unit)? = null,
 ) {
-    Row(
-        modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp).selectableGroup(),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        PastilleFiltre(stringResource(R.string.filtre_toutes), filtre == Filtre.Toutes, null) { onFiltre(Filtre.Toutes) }
-        PastilleFiltre(stringResource(R.string.filtre_favoris), filtre == Filtre.Favoris, null) { onFiltre(Filtre.Favoris) }
-        categories.forEach { nom ->
-            val f = Filtre.Categorie(nom)
-            PastilleFiltre(
-                nom, filtre == f, teintesDe(nom, couleurs)?.accent,
-                onAppuiLong = onAppuiLong?.let { { it(nom) } }, libelleAppuiLong = stringResource(R.string.categorie_modifier, nom),
-            ) { onFiltre(if (filtre == f) Filtre.Toutes else f) }
-        }
+    val parCategorie = categories.map { nom ->
+        FiltreDuKit<Filtre>(
+            Filtre.Categorie(nom), nom, accentDe(nom, couleurs),
+            libelleAppuiLong = stringResource(R.string.categorie_modifier, nom), onAppuiLong = onAppuiLong?.let { { it(nom) } },
+        )
     }
-}
-
-@Composable
-private fun PastilleFiltre(
-    texte: String, choisie: Boolean, point: Color?, onAppuiLong: (() -> Unit)? = null, libelleAppuiLong: String? = null, onClick: () -> Unit,
-) {
-    val c = Kit.couleurs
-    val source = remember { MutableInteractionSource() }
-    // 48 dp de zone d'appui autour d'une pastille de 40 dp.
-    Box(
-        Modifier.heightIn(min = 48.dp).then(
-            if (onAppuiLong == null) Modifier.selectable(selected = choisie, role = Role.Tab, interactionSource = source, indication = null, onClick = onClick)
-            else Modifier.semantics { selected = choisie }.combinedClickable(
-                interactionSource = source, indication = null, role = Role.Tab, onLongClickLabel = libelleAppuiLong, onLongClick = onAppuiLong, onClick = onClick,
-            ),
-        ),
-        contentAlignment = Alignment.Center,
-    ) {
-        Row(
-            Modifier.heightIn(min = 40.dp).clip(RoundedCornerShape(50)).background(if (choisie) c.accent else c.carte).padding(horizontal = 16.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            if (point != null && !choisie) {
-                Box(Modifier.size(10.dp).clip(CircleShape).background(point))
-                Spacer(Modifier.width(8.dp))
-            }
-            Text(
-                texte, color = if (choisie) c.surAccent else c.texte, style = MaterialTheme.typography.labelLarge,
-                fontWeight = FontWeight.Medium, maxLines = 1,
-            )
-        }
-    }
+    RangeeFiltres(
+        listOf(FiltreDuKit<Filtre>(Filtre.Toutes, stringResource(R.string.filtre_toutes)), FiltreDuKit<Filtre>(Filtre.Favoris, stringResource(R.string.filtre_favoris))) + parCategorie,
+        choisi = filtre,
+        // Un appui sur la catégorie déjà choisie revient à « Toutes ».
+        onChoix = { f -> onFiltre(if (f == filtre && f is Filtre.Categorie) Filtre.Toutes else f) },
+        modifier = modifier,
+    )
 }
 
 /** La pastille d'une catégorie : son nom sur le fond doux de sa couleur (gris si elle n'en a pas). */
@@ -241,69 +187,13 @@ fun ilYA(millis: Long): String {
     }
 }
 
-// ----- Bandeau
-
-/** Un message court en bas de l'écran, avec une action possible (« Note supprimée · Annuler »). */
-class Bandeau(val message: String, val action: String? = null, val onAction: () -> Unit = {}, val onFin: () -> Unit = {})
-
-/**
- * Le bandeau sombre du bas de l'écran. Le kit n'a pas encore ce composant (voir `docs/CHOIX.md`) :
- * ses couleurs sont celles du kit, inversées (le texte sert de fond).
- */
-@Composable
-fun BandeauEnBas(bandeau: Bandeau, onAction: () -> Unit, modifier: Modifier = Modifier) {
-    val c = Kit.couleurs
-    Row(
-        modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(c.texte).heightIn(min = 52.dp)
-            .padding(start = 18.dp, end = 6.dp).semantics { liveRegion = LiveRegionMode.Polite },
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Text(bandeau.message, color = c.fond, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f).padding(vertical = 12.dp))
-        if (bandeau.action != null) {
-            TextButton(onClick = onAction, modifier = Modifier.heightIn(min = 48.dp)) {
-                Text(bandeau.action, color = c.accentDoux, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
-            }
-        }
-    }
-}
-
 // ----- Panneau du bas
 
-/** Un panneau qui monte du bas de l'écran (appui long sur une note, choix de catégorie…). */
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-fun Panneau(onFermer: () -> Unit, content: @Composable ColumnScope.() -> Unit) {
-    val c = Kit.couleurs
-    ModalBottomSheet(
-        onDismissRequest = onFermer,
-        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
-        containerColor = c.fond, contentColor = c.texte,
-        shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
-        dragHandle = {
-            Box(Modifier.padding(top = 12.dp, bottom = 8.dp).size(36.dp, 4.dp).clip(RoundedCornerShape(2.dp)).background(c.separateur))
-        },
-    ) {
-        Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).navigationBarsPadding().padding(bottom = 16.dp), content = content)
-    }
-}
-
-/** Le titre d'un panneau, avec ce qu'on veut à sa droite (la pastille de catégorie). */
-@Composable
-fun TitrePanneau(titre: String, modifier: Modifier = Modifier, aDroite: @Composable () -> Unit = {}) {
-    Row(modifier.fillMaxWidth().padding(start = 24.dp, end = 24.dp, top = 8.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-        Text(
-            titre, style = MaterialTheme.typography.titleLarge, color = Kit.couleurs.texte, maxLines = 2, overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.weight(1f).semantics { heading() },
-        )
-        aDroite()
-    }
-}
-
-/** Une ligne à toucher dans un panneau : une icône et un verbe. */
+/** Une ligne à toucher dans un [io.github.auborddulit.kit.Panneau], avec ce qu'on veut à sa droite (une coche, un crayon). */
 @Composable
 fun LignePanneau(icone: ImageVector?, texte: String, onClick: () -> Unit, couleur: Color = Kit.couleurs.texte, aDroite: @Composable () -> Unit = {}) {
     Row(
-        Modifier.fillMaxWidth().heightIn(min = 52.dp).clickable(role = Role.Button, onClick = onClick).padding(horizontal = 24.dp),
+        Modifier.fillMaxWidth().heightIn(min = 52.dp).clickable(role = Role.Button, onClick = onClick).padding(horizontal = 16.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (icone != null) {

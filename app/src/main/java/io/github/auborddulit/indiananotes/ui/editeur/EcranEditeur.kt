@@ -77,17 +77,15 @@ import io.github.auborddulit.indiananotes.markdown.Style
 import io.github.auborddulit.indiananotes.markdown.Texte
 import io.github.auborddulit.indiananotes.notes.Note
 import io.github.auborddulit.indiananotes.ui.ChampTexte
-import io.github.auborddulit.indiananotes.ui.Espace
 import io.github.auborddulit.indiananotes.ui.FormeDate
 import io.github.auborddulit.indiananotes.ui.Icones
-import io.github.auborddulit.indiananotes.ui.Panneau
 import io.github.auborddulit.indiananotes.ui.PastilleCategorie
-import io.github.auborddulit.indiananotes.ui.TitrePanneau
 import io.github.auborddulit.indiananotes.ui.dateDe
 import io.github.auborddulit.kit.BoutonPrincipal
 import io.github.auborddulit.kit.BoutonSecondaire
 import io.github.auborddulit.kit.Kit
 import io.github.auborddulit.kit.KitIcones
+import io.github.auborddulit.kit.Panneau
 import io.github.auborddulit.kit.base.R as KitR
 import kotlin.math.roundToInt
 import kotlinx.coroutines.delay
@@ -369,9 +367,8 @@ fun EcranEditeur(
     if (panneauLien) {
         val actuel = editeur.lien
         var adresse by rememberSaveable { mutableStateOf(actuel?.url.orEmpty()) }
-        Panneau(onFermer = { panneauLien = false }) {
-            TitrePanneau(stringResource(R.string.lien_titre))
-            Column(Modifier.padding(horizontal = 24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Panneau(stringResource(R.string.lien_titre), onFermer = { panneauLien = false }) {
+            Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 val etiquette = stringResource(R.string.lien_adresse)
                 Text(etiquette, style = MaterialTheme.typography.labelMedium, color = c.texteSecondaire)
                 ChampTexte(adresse, { adresse = it }, stringResource(R.string.lien_exemple), Modifier.semantics { contentDescription = etiquette }, adresse = true)

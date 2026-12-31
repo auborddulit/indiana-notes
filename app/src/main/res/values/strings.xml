@@ -25,7 +25,6 @@
     <string name="vide_titre">Nothing to see here, for now</string>
     <string name="vide_phrase">Write your first note: an idea, a shopping list, a reminder.</string>
     <string name="vide_phrase_filtre">No note matches this filter.</string>
-    <string name="vide_ecrire">Write a note</string>
     <string name="cases_cochees">%1$d of %2$d checked</string>
 
     <string name="date_hier">yesterday</string>
@@ -154,24 +153,13 @@
     <string name="reglages_taille_normal" translatable="false">Normal</string>
     <string name="reglages_taille_grand">Large</string>
     <string name="reglages_pied" translatable="false">%1$s %2$s · %3$s</string>
-    <string name="langue_francais" translatable="false">Français</string>
-    <string name="langue_anglais" translatable="false">English</string>
-    <string name="langue_aide">“System” follows your phone’s language.</string>
     <string name="deconnexion_texte">Your notes will be erased from this phone. They stay on your Nextcloud server.</string>
 
-    <string name="apropos_version" translatable="false">Version %1$s</string>
     <string name="apropos_envoi_notes">Your notes go to your Nextcloud server</string>
     <string name="apropos_envoi_notes_detail">To sync them between your devices.</string>
     <string name="apropos_envoi_notes_detail_hote">%1$s, to sync them between your devices.</string>
-    <string name="apropos_envoi_rien">Nothing else leaves the phone</string>
-    <string name="apropos_envoi_rien_detail">No statistics, no ads.</string>
-    <string name="apropos_licence_source_auteur">License, source code, author</string>
-    <string name="apropos_bibliotheques_titre">Libraries used</string>
-    <string name="apropos_bibliotheques_voir">See the libraries and their licenses</string>
-    <string name="apropos_credits">Credits</string>
-    <string name="apropos_credit_notes">Based on Nextcloud Notes for Android (GPL-3.0) and its contributors.</string>
-    <string name="apropos_credit_style">Icon in the Arcticons style. Outfit font for the name.</string>
-    <string name="nouveautes_vide">Nothing to show yet.</string>
+    <string name="apropos_credit_notes">The original app, GPL-3.0, and its contributors.</string>
+    <string name="apropos_credit_icone">The style of the icon.</string>
 
     <plurals name="nombre_notes">
         <item quantity="one">%1$d note</item>
