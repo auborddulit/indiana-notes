@@ -33,8 +33,8 @@ class ReglagesTest {
 
     @Test fun `chaque reglage se retrouve au lancement suivant`() {
         val voulu = Preferences(
-            theme = ModeTheme.SOMBRE, accent = Accent.PRUNE, vueListe = true, wifiSeulement = true, verrouiller = true,
-            taille = TailleTexte.GRAND, tri = Tri.ALPHABETIQUE, couleurs = mapOf("Perso" to Accent.CUIVRE, "Travail" to Accent.BLEU),
+            theme = ModeTheme.SOMBRE, accent = Accent.GRENAT, vueListe = true, wifiSeulement = true, verrouiller = true,
+            taille = TailleTexte.GRAND, tri = Tri.ALPHABETIQUE, couleurs = mapOf("Perso" to Accent.ABRICOT, "Travail" to Accent.GENTIANE),
         )
         val reglages = Reglages(contexte)
         reglages.changer { voulu }
@@ -51,12 +51,12 @@ class ReglagesTest {
 
     @Test fun `les couleurs des categories acceptent tous les noms`() {
         val couleurs = mapOf(
-            "Été 🌞" to Accent.OCRE,
-            "Travail/Réunions" to Accent.BLEU,
-            "avec \"guillemets\" et \\ antislash" to Accent.VERT,
-            "{\"faux\":\"json\"}" to Accent.PRUNE,
-            " espaces " to Accent.SARCELLE,
-            "ligne\ncoupée" to Accent.CUIVRE,
+            "Été 🌞" to Accent.GENET,
+            "Travail/Réunions" to Accent.GENTIANE,
+            "avec \"guillemets\" et \\ antislash" to Accent.SAPIN,
+            "{\"faux\":\"json\"}" to Accent.GRENAT,
+            " espaces " to Accent.TORRENT,
+            "ligne\ncoupée" to Accent.ABRICOT,
         )
         Reglages(contexte).changer { it.copy(couleurs = couleurs) }
         assertEquals(couleurs, Reglages(contexte).valeurs.value.couleurs)
@@ -64,16 +64,16 @@ class ReglagesTest {
 
     @Test fun `retirer la couleur d une categorie`() {
         val reglages = Reglages(contexte)
-        reglages.changer { it.copy(couleurs = mapOf("Perso" to Accent.CUIVRE, "Travail" to Accent.BLEU)) }
+        reglages.changer { it.copy(couleurs = mapOf("Perso" to Accent.ABRICOT, "Travail" to Accent.GENTIANE)) }
         reglages.changer { it.copy(couleurs = it.couleurs - "Perso") }
-        assertEquals(mapOf("Travail" to Accent.BLEU), Reglages(contexte).valeurs.value.couleurs)
+        assertEquals(mapOf("Travail" to Accent.GENTIANE), Reglages(contexte).valeurs.value.couleurs)
     }
 
     @Test fun `systeme n est pas une couleur de categorie`() {
         val reglages = Reglages(contexte)
-        reglages.changer { it.copy(couleurs = mapOf("Perso" to Accent.SYSTEME, "" to Accent.BLEU, "Travail" to Accent.VERT)) }
-        assertEquals(mapOf("Travail" to Accent.VERT), reglages.valeurs.value.couleurs)
-        assertEquals(mapOf("Travail" to Accent.VERT), Reglages(contexte).valeurs.value.couleurs)
+        reglages.changer { it.copy(couleurs = mapOf("Perso" to Accent.SYSTEME, "" to Accent.GENTIANE, "Travail" to Accent.SAPIN)) }
+        assertEquals(mapOf("Travail" to Accent.SAPIN), reglages.valeurs.value.couleurs)
+        assertEquals(mapOf("Travail" to Accent.SAPIN), Reglages(contexte).valeurs.value.couleurs)
     }
 
     @Test fun `une valeur inconnue redonne la valeur par defaut`() {
@@ -81,7 +81,22 @@ class ReglagesTest {
             .putString("theme", "violet").putString("accent", "fuchsia").putString("taille", "immense").putString("tri", "AU_HASARD")
             .putString("couleurs", "{\"Perso\":\"fuchsia\",\"Travail\":\"bleu\"}")
             .commit()
-        assertEquals(Preferences(couleurs = mapOf("Travail" to Accent.BLEU)), Reglages(contexte).valeurs.value)
+        assertEquals(Preferences(couleurs = mapOf("Travail" to Accent.GENTIANE)), Reglages(contexte).valeurs.value)
+    }
+
+    @Test fun `les couleurs de l ancienne palette deviennent celles qui les remplacent`() {
+        val anciennes = mapOf(
+            "sarcelle" to Accent.TORRENT,
+            "bleu" to Accent.GENTIANE,
+            "prune" to Accent.GRENAT,
+            "cuivre" to Accent.ABRICOT,
+            "ocre" to Accent.GENET,
+            "vert" to Accent.SAPIN,
+        )
+        for ((cle, attendu) in anciennes) {
+            prefs().edit().putString("accent", cle).putString("couleurs", "{\"Perso\":\"$cle\"}").commit()
+            assertEquals(Preferences(accent = attendu, couleurs = mapOf("Perso" to attendu)), Reglages(contexte).valeurs.value)
+        }
     }
 
     @Test fun `un fichier abime ne fait pas planter`() {
@@ -97,9 +112,9 @@ class ReglagesTest {
 
     @Test fun `les valeurs enregistrees ne changent pas de nom`() {
         // Ces noms sont dans les téléphones : les changer ferait perdre les réglages.
-        Reglages(contexte).changer { Preferences(theme = ModeTheme.CLAIR, accent = Accent.OCRE, taille = TailleTexte.PETIT, tri = Tri.ANCIENNES) }
+        Reglages(contexte).changer { Preferences(theme = ModeTheme.CLAIR, accent = Accent.GENET, taille = TailleTexte.PETIT, tri = Tri.ANCIENNES) }
         assertEquals("clair", prefs().getString("theme", null))
-        assertEquals("ocre", prefs().getString("accent", null))
+        assertEquals("genet", prefs().getString("accent", null))
         assertEquals("petit", prefs().getString("taille", null))
         assertEquals("ANCIENNES", prefs().getString("tri", null))
     }

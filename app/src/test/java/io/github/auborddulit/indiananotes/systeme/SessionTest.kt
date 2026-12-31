@@ -362,7 +362,7 @@ class SessionTest {
 
     @Test fun `se deconnecter efface les notes et le compte mais garde les reglages`() {
         surServeur { ajouter("Une note") }
-        reglages.changer { it.copy(vueListe = true, couleurs = mapOf("Perso" to io.github.auborddulit.kit.Accent.CUIVRE)) }
+        reglages.changer { it.copy(vueListe = true, couleurs = mapOf("Perso" to io.github.auborddulit.kit.Accent.ABRICOT)) }
         val s = connectee()
         s.depot.creer("jamais envoyée")
         val fini = CountDownLatch(1)

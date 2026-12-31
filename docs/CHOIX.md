@@ -92,7 +92,7 @@ Trois groupes : [ce qui se voit à l'écran](#1-ce-qui-se-voit-à-lécran), [le 
 
 ### 1.12 Le surlignage dans la recherche
 
-- **Choisi :** le mot trouvé est surligné avec la teinte douce « Ocre » du kit (un jaune pâle, comme la maquette 3).
+- **Choisi :** le mot trouvé est surligné avec la teinte douce « Genêt » du kit (un jaune pâle, comme la maquette 3).
 - **Pourquoi :** le kit n'a pas de couleur de surlignage, et aucune couleur ne doit être écrite dans un écran.
 - **Autres possibilités :** la teinte douce de l'accent de l'app.
 - **À changer :** facile.
@@ -413,7 +413,7 @@ Le kit n'a pas été modifié. Chaque contournement prend ses couleurs dans le k
 
 1. **Carte teintée** : ticket existant `kit-graphisme-app#10`. Contournée par le composant `TuileNote`.
 2. **Bandeau du bas** avec action (« Note supprimée · Annuler ») : composant `BandeauEnBas`.
-3. **Couleur de surlignage** (recherche) : la teinte douce « Ocre » en attendant.
+3. **Couleur de surlignage** (recherche) : la teinte douce « Genêt » en attendant.
 4. **Icônes** : étoile, corbeille, étiquette, partager, fermer, liste, tuiles, lien, code, citation, case, annuler, rétablir, hors ligne, verrou.
 5. **Champ de saisie** d'une ligne, **pastille de filtre**, **panneau du bas** avec ses lignes : communs à beaucoup d'apps, écrits ici.
 
@@ -429,3 +429,10 @@ Le kit n'a pas été modifié. Chaque contournement prend ses couleurs dans le k
 - Pas de mise en page particulière pour tablette ou pour le téléphone couché.
 - Pas de widget, pas de pièces jointes, pas d'images affichées (hors cahier des charges).
 - La clé de signature de la vraie app n'existe pas encore (3.8).
+
+## 5. La palette Conflent (31 décembre 2026)
+
+- **Choisi :** le propriétaire a changé les 6 accents du kit : Grenat, Abricot, Genêt, Sapin, Torrent, Gentiane. Une couleur déjà choisie, pour l'app ou pour une catégorie, devient celle qui la remplace : Sarcelle → Torrent, Bleu → Gentiane, Prune → Grenat, Cuivre → Abricot, Ocre → Genêt, Vert → Sapin.
+- **Pourquoi :** les anciennes couleurs étaient ternes en thème clair, et certaines trop proches. Sans la conversion, les catégories auraient perdu leur couleur.
+- **À savoir :** les images de `docs/maquettes/` montrent encore l'ancienne palette.
+- **À changer :** facile, dans le kit.

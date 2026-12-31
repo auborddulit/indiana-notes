@@ -192,8 +192,8 @@ fun LigneNote(
     val c = Kit.couleurs
     val t = teintesDe(note.categorie, couleurs)
     val forme = formeDe(place)
-    // Le surlignage reprend une teinte douce du kit (l'ocre), faute d'une couleur de surlignage dans le kit.
-    val surligne = SpanStyle(background = io.github.auborddulit.kit.teintesFixes(Accent.OCRE, c.sombre).doux)
+    // Le surlignage reprend une teinte douce du kit (Genêt, un jaune), faute d'une couleur de surlignage dans le kit.
+    val surligne = SpanStyle(background = io.github.auborddulit.kit.teintesFixes(Accent.GENET, c.sombre).doux)
     val resume = extrait ?: remember(note.contenu, note.titre) { Texte.apercu(note.contenu, note.titre) }.let { a ->
         if (a.liste) stringResource(R.string.cases_cochees, a.cochees, a.nombreCases) + " · " + a.cases.joinToString(", ") { it.texte } else a.extrait
     }

@@ -34,7 +34,7 @@ Pour chaque ticket : le titre, le texte à coller, et où se trouve le contourne
 
 **Texte :**
 
-> La recherche d'Indiana Notes surligne le mot trouvé. Le kit n'a pas de couleur prévue pour ça, et aucune couleur ne doit être écrite dans un écran : l'app emprunte la teinte douce de l'accent « Ocre ».
+> La recherche d'Indiana Notes surligne le mot trouvé. Le kit n'a pas de couleur prévue pour ça, et aucune couleur ne doit être écrite dans un écran : l'app emprunte la teinte douce de l'accent « Genêt ».
 >
 > Ce qu'il faudrait : une couleur `surlignage` dans `Kit.couleurs` (et le texte à poser dessus), en clair et en sombre, lisible sur le fond des cartes comme sur les tuiles teintées, et qui ne dépend pas de l'accent choisi.
 

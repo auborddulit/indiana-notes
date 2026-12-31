@@ -57,7 +57,7 @@ object Exemples {
         note(7, "Brunch du dimanche\nÀ prévoir : du pain perdu pour six, et des fruits de saison.", "Recettes", 45 * JOUR),
     )
 
-    val prefs = Preferences(couleurs = mapOf("Perso" to Accent.VERT, "Travail" to Accent.BLEU, "Recettes" to Accent.CUIVRE))
+    val prefs = Preferences(couleurs = mapOf("Perso" to Accent.SAPIN, "Travail" to Accent.GENTIANE, "Recettes" to Accent.ABRICOT))
     val compte = Compte("https://cloud.exemple.org", "camille")
     val enLigne = EtatReseau(connecte = true, wifi = true)
     val synchro = EtatSynchro(derniereReussie = System.currentTimeMillis() - 5 * 60_000)
@@ -76,7 +76,7 @@ class EcransTest {
     private fun dessiner(nom: String, contenu: @Composable () -> Unit) {
         for ((suffixe, mode) in listOf("clair" to ModeTheme.CLAIR, "sombre" to ModeTheme.SOMBRE)) {
             captureRoboImage("build/outputs/roborazzi/$nom-$suffixe.png") {
-                KitTheme(mode = mode, accent = Accent.SARCELLE) {
+                KitTheme(mode = mode, accent = Accent.TORRENT) {
                     Box(Modifier.fillMaxSize().background(Kit.couleurs.fond)) { contenu() }
                 }
             }
