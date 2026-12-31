@@ -9,10 +9,14 @@ val SOURCES = rootDir.resolve("../../app/src").normalize().path
 // va dans l'un d'eux ; un fichier qui dépend d'Android va ailleurs (donnees/, systeme/, ui/).
 val PURS = listOf("markdown", "editeur", "notes", "sync")
 
+// Les requêtes viennent du kit : seul fichier de kit-nextcloud dont ce code a besoin.
+val KIT = rootDir.resolve("../../kit-graphisme-app/kit-nextcloud/src/main/java").normalize().path
+
 sourceSets {
     main {
         kotlin.srcDir("$SOURCES/main/java")
-        kotlin.include(PURS.map { "**/indiananotes/$it/**" })
+        kotlin.srcDir(KIT)
+        kotlin.include(PURS.map { "**/indiananotes/$it/**" } + "**/kit/nextcloud/Http.kt")
     }
     test {
         kotlin.srcDir("$SOURCES/test/java")

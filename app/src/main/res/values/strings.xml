@@ -50,7 +50,7 @@
     <string name="etat_modifiables">You can still edit your notes</string>
     <string name="etat_synchronise">synced %1$s</string>
     <string name="etat_reessayer">Retry</string>
-    <string name="etat_se_reconnecter">Sign in again</string>
+    <string name="etat_se_reconnecter">Log in again</string>
 
     <string name="note_plus_d_actions">More actions</string>
     <string name="note_mettre_favori">Add to favourites</string>
@@ -97,18 +97,8 @@
     <string name="categorie_exemple_texte">Sourdough bread\n500 g of flour, 350 g of water, 100 g of starter, 10 g of salt.</string>
 
     <string name="connexion_phrase">Indiana Notes keeps your notes on your Nextcloud server. Enter its address to get started.</string>
-    <string name="connexion_adresse">Server address</string>
-    <string name="connexion_exemple">https://cloud.example.org</string>
-    <string name="connexion_bouton">Sign in</string>
-    <string name="connexion_en_cours">Connecting…</string>
-    <string name="connexion_aide">Your server’s sign-in page will open in the browser. The app does not keep your password.</string>
-    <string name="connexion_attente">Finish signing in on your server’s page in the browser, then come back here.</string>
-    <string name="connexion_verification">Almost there: checking the Notes app on your server…</string>
-    <string name="connexion_rouvrir">Open the page again</string>
-    <string name="connexion_erreur_introuvable">No server found at this address. Check the address and your network.</string>
-    <string name="connexion_erreur_pas_nextcloud">This address does not answer like a Nextcloud server.</string>
-    <string name="connexion_erreur_sans_notes">The Notes app is not installed on this server. Ask whoever runs it to add it.</string>
-    <string name="connexion_erreur_refuse">The server refused the connection. Try again.</string>
+    <!-- L'app attendue sur le serveur : son nom ne se traduit pas. -->
+    <string name="connexion_app_serveur" translatable="false">Notes</string>
     <string name="verrou_titre">Unlock Indiana Notes</string>
     <string name="verrou_phrase">Your notes are locked.</string>
     <string name="verrou_bouton">Unlock</string>
@@ -153,10 +143,6 @@
     <string name="lien_modifier">Edit</string>
     <string name="lien_ouvrir">Open</string>
 
-    <string name="reglages_compte">Account</string>
-    <string name="reglages_serveur">Nextcloud server</string>
-    <string name="reglages_connecte">%1$s · signed in as %2$s</string>
-    <string name="reglages_deconnecter">Sign out</string>
     <string name="reglages_notes" translatable="false">Notes</string>
     <string name="reglages_wifi">Sync on Wi-Fi only</string>
     <string name="reglages_wifi_aide">Without Wi-Fi, your notes stay on the phone in the meantime.</string>
@@ -171,7 +157,6 @@
     <string name="langue_francais" translatable="false">Français</string>
     <string name="langue_anglais" translatable="false">English</string>
     <string name="langue_aide">“System” follows your phone’s language.</string>
-    <string name="deconnexion_titre">Sign out?</string>
     <string name="deconnexion_texte">Your notes will be erased from this phone. They stay on your Nextcloud server.</string>
 
     <string name="apropos_version" translatable="false">Version %1$s</string>
@@ -195,9 +180,5 @@
     <plurals name="cases_autres">
         <item quantity="one">+ %1$d more</item>
         <item quantity="other">+ %1$d more</item>
-    </plurals>
-    <plurals name="deconnexion_en_attente">
-        <item quantity="one">Careful: %1$d change has not been sent yet and will be lost.</item>
-        <item quantity="other">Careful: %1$d changes have not been sent yet and will be lost.</item>
     </plurals>
 </resources>

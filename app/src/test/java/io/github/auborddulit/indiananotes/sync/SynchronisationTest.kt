@@ -1,5 +1,8 @@
 package io.github.auborddulit.indiananotes.sync
 
+import io.github.auborddulit.kit.nextcloud.Http
+import io.github.auborddulit.kit.nextcloud.Reponse
+import io.github.auborddulit.kit.nextcloud.Requete
 import io.github.auborddulit.indiananotes.notes.AEnvoyer
 import io.github.auborddulit.indiananotes.notes.Depot
 import io.github.auborddulit.indiananotes.notes.Etat

@@ -5,6 +5,7 @@ import androidx.test.core.app.ApplicationProvider
 import io.github.auborddulit.indiananotes.IndianaApp
 import io.github.auborddulit.indiananotes.donnees.Preferences
 import io.github.auborddulit.indiananotes.indiana
+import io.github.auborddulit.kit.EtatConnexion
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -20,7 +21,7 @@ class IndianaAppTest {
         val app = contexte.indiana
         assertEquals(Preferences(), app.reglages.valeurs.value)
         assertNull(app.session.compte.value)
-        assertEquals(EtatConnexion.Repos, app.session.connexion.value)
+        assertEquals(EtatConnexion.Saisie(), app.session.pilote.etat.value)
         assertTrue(app.session.depot.notes.value.isEmpty())
         app.session.arreter()
     }

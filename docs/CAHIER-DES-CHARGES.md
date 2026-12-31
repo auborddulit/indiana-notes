@@ -186,7 +186,8 @@ Quand du texte est sélectionné, une bulle apparaît près de lui : **G** (gras
 - La connexion passe par la **page de connexion du serveur, ouverte dans le navigateur** (« Login Flow v2 » de Nextcloud). L'app reçoit un mot de passe d'application ; elle ne voit jamais le vrai mot de passe.
 - **Un seul compte.** Se déconnecter (Réglages) efface les notes du téléphone après une confirmation claire, et prévient si des changements n'ont pas encore été envoyés.
 - Le mot de passe d'application est rangé de façon protégée dans le téléphone, jamais en clair, jamais dans un journal.
-- Les erreurs se disent simplement : adresse introuvable, serveur sans l'app Notes, connexion refusée.
+- Les erreurs se disent simplement : adresse introuvable, adresse sans `https://`, serveur sans l'app Notes, connexion refusée, délai passé, certificat inconnu.
+- Les écrans, les textes et le mécanisme viennent du kit (`kit-nextcloud`, guide § 10). Les certificats installés à la main sur le téléphone sont acceptés.
 
 ### 8.2 Synchronisation
 

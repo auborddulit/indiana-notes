@@ -28,6 +28,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalAccessibilityManager
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -44,14 +45,15 @@ import io.github.auborddulit.indiananotes.notes.Depot
 import io.github.auborddulit.indiananotes.notes.Etat
 import io.github.auborddulit.indiananotes.notes.Note
 import io.github.auborddulit.indiananotes.sync.Avis
-import io.github.auborddulit.indiananotes.systeme.EtatConnexion
 import io.github.auborddulit.indiananotes.ui.editeur.ActionsEditeur
 import io.github.auborddulit.indiananotes.ui.editeur.EcranEditeur
 import io.github.auborddulit.indiananotes.ui.editeur.EtatChamp
 import io.github.auborddulit.indiananotes.ui.editeur.NoteOuverte
 import io.github.auborddulit.indiananotes.ui.editeur.auBout
 import io.github.auborddulit.kit.Accent
+import io.github.auborddulit.kit.EtatConnexion
 import io.github.auborddulit.kit.Kit
+import io.github.auborddulit.kit.nextcloud.EcranConnexionNextcloud
 import kotlinx.coroutines.delay
 
 /**
@@ -109,7 +111,9 @@ fun Appli(
     val depot = session.depot
     val prefs by app.reglages.valeurs.collectAsStateWithLifecycle()
     val compte by session.compte.collectAsStateWithLifecycle()
-    val connexion by session.connexion.collectAsStateWithLifecycle()
+    val connexion by session.pilote.etat.collectAsStateWithLifecycle()
+    // Première connexion, ou reconnexion en cours (ou refusée) au même compte.
+    val seConnecte = compte == null || connexion != EtatConnexion.Saisie()
     val notes by depot.notes.collectAsStateWithLifecycle()
     val synchro by session.synchro.collectAsStateWithLifecycle()
     val reseau by session.reseau.collectAsStateWithLifecycle()
@@ -184,15 +188,6 @@ fun Appli(
         }
     }
 
-    // La page de connexion du serveur s'ouvre dans le navigateur.
-    LaunchedEffect(connexion) {
-        val etat = connexion
-        if (etat is EtatConnexion.Attente && !etat.ouverte) {
-            contexte.ouvrirLien(etat.urlPage)
-            session.pageOuverte()
-        }
-    }
-
     // Un texte partagé depuis une autre app devient une nouvelle note.
     LaunchedEffect(texteRecu, compte != null, verrouille) {
         if (texteRecu != null && compte != null && !verrouille) {
@@ -205,10 +200,18 @@ fun Appli(
         val ecran = pile.lastOrNull()
         when {
             verrouille -> EcranVerrou(onDeverrouiller)
-            compte == null || connexion !is EtatConnexion.Repos -> EcranConnexion(
-                connexion, onConnecter = session::demarrerConnexion, onRouvrir = { contexte.ouvrirLien(it) }, onAnnuler = session::annulerConnexion,
-                adresseConnue = compte?.serveur.orEmpty(),
-            )
+            seConnecte -> {
+                val reconnexion = compte != null
+                BackHandler(enabled = reconnexion) { session.pilote.annuler() }
+                EcranConnexionNextcloud(
+                    session.pilote, icone = painterResource(R.drawable.ic_trait),
+                    debutNom = stringResource(R.string.nom_debut), finNom = stringResource(R.string.nom_fin),
+                    phrase = stringResource(R.string.connexion_phrase), appServeur = stringResource(R.string.connexion_app_serveur),
+                    signature = stringResource(R.string.signature), adresseDeDepart = compte?.serveur.orEmpty(),
+                    // En se reconnectant, on peut revenir à ses notes : elles restent dans le téléphone.
+                    onFermer = if (reconnexion) ({ }) else null,
+                )
+            }
             else -> {
                 BackHandler(enabled = pile.isNotEmpty()) { retour() }
                 etats.SaveableStateProvider(ecran?.name ?: "ACCUEIL") {
@@ -222,7 +225,7 @@ fun Appli(
                                 onOuvrir = ::ouvrirNote,
                                 onEcrire = { categorie -> ecrire("", categorie) },
                                 onSynchroniser = session::synchroniser,
-                                onReconnecter = { compte?.let { session.demarrerConnexion(it.serveur) } },
+                                onReconnecter = { compte?.let { session.pilote.demarrer(it.serveur) } },
                                 onFavori = { ids, favori -> depot.changerFavori(ids, favori) },
                                 onCategorie = { ids -> categoriesPour = ids },
                                 onPartager = { note -> contexte.partagerTexte(Texte.simple(note.contenu)) },
@@ -315,7 +318,7 @@ fun Appli(
 
     // ----- « Cette note a changé à deux endroits » : une question à la fois, jamais en pleine frappe.
     val question = garde.questions.firstOrNull()
-    if (question != null && !verrouille && compte != null && connexion is EtatConnexion.Repos && pile.lastOrNull() != Ecran.EDITEUR) {
+    if (question != null && !verrouille && !seConnecte && pile.lastOrNull() != Ecran.EDITEUR) {
         val ici = notes.firstOrNull { it.id == question.idNote && it.visible }
         val copie = notes.firstOrNull { it.id == question.idCopie && it.visible }
         if (ici == null || copie == null) {
