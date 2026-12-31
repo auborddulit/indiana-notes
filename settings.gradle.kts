@@ -20,3 +20,6 @@ include(":kit-base")
 project(":kit-base").projectDir = file("kit-graphisme-app/kit-base")
 include(":kit-compose")
 project(":kit-compose").projectDir = file("kit-graphisme-app/kit-compose")
+// La connexion au serveur Nextcloud, commune aux apps.
+include(":kit-nextcloud")
+project(":kit-nextcloud").projectDir = file("kit-graphisme-app/kit-nextcloud")

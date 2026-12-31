@@ -1,5 +1,9 @@
 package io.github.auborddulit.indiananotes.sync
 
+import io.github.auborddulit.kit.nextcloud.Http
+import io.github.auborddulit.kit.nextcloud.Reponse
+import io.github.auborddulit.kit.nextcloud.Requete
+import io.github.auborddulit.kit.nextcloud.authBasic
 import java.io.IOException
 import java.security.MessageDigest
 import java.time.Instant

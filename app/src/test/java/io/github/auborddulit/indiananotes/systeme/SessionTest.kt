@@ -4,16 +4,17 @@ import android.app.Application
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
 import io.github.auborddulit.indiananotes.donnees.Base
-import io.github.auborddulit.indiananotes.donnees.ChiffreDEssai
-import io.github.auborddulit.indiananotes.donnees.Coffre
 import io.github.auborddulit.indiananotes.donnees.Reglages
 import io.github.auborddulit.indiananotes.notes.Etat
 import io.github.auborddulit.indiananotes.sync.Avis
 import io.github.auborddulit.indiananotes.sync.ErreurSync
 import io.github.auborddulit.indiananotes.sync.FauxServeur
-import io.github.auborddulit.indiananotes.sync.GenreErreurConnexion
-import io.github.auborddulit.indiananotes.sync.Http
-import io.github.auborddulit.indiananotes.sync.Identifiants
+import io.github.auborddulit.kit.ErreurConnexion
+import io.github.auborddulit.kit.EtatConnexion
+import io.github.auborddulit.kit.nextcloud.Coffre
+import io.github.auborddulit.kit.nextcloud.Http
+import io.github.auborddulit.kit.nextcloud.Identifiants
+import io.github.auborddulit.kit.nextcloud.RangementPrefs
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.Dispatchers
@@ -22,6 +23,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
+import org.json.JSONObject
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -48,6 +50,7 @@ class SessionTest {
 
     private val chiffre = ChiffreDEssai()
     private val prefsCoffre = contexte.getSharedPreferences("coffre", Context.MODE_PRIVATE)
+    private fun coffre() = Coffre(RangementPrefs(prefsCoffre), chiffre)
     private val reseau = MutableStateFlow(EtatReseau(connecte = true, wifi = true))
     private lateinit var reglages: Reglages
     private val sessions = ArrayList<Pair<Session, Base>>()
@@ -67,7 +70,7 @@ class SessionTest {
         sessions.clear()
         val base = Base(contexte)
         val session = Session(
-            contexte, reglages, Coffre(prefsCoffre, chiffre), base, http, reseau,
+            contexte, reglages, coffre(), base, http, reseau,
             principal = Dispatchers.Unconfined, pauseSondage = 20, pauseChangement = pauseChangement,
         )
         sessions += session to base
@@ -86,7 +89,7 @@ class SessionTest {
 
     /** Une session déjà connectée, première synchronisation faite. */
     private fun connectee(pauseChangement: Long = 60): Session {
-        Coffre(prefsCoffre, chiffre).garderCompte(Identifiants(serveur.base, serveur.utilisateur, serveur.motDePasse))
+        coffre().garderCompte(Identifiants(serveur.base, serveur.utilisateur, serveur.motDePasse))
         val s = session(pauseChangement)
         s.synchro.attendre { it.derniereReussie > 0 && !it.enCours }
         return s
@@ -97,7 +100,7 @@ class SessionTest {
     @Test fun `sans compte la session attend la connexion`() {
         val s = session()
         assertNull(s.compte.value)
-        assertEquals(EtatConnexion.Repos, s.connexion.value)
+        assertEquals(EtatConnexion.Saisie(), s.pilote.etat.value)
         assertTrue(s.depot.notes.value.isEmpty())
         assertEquals(EtatSynchro(), s.synchro.value)
         s.synchroniser()
@@ -108,65 +111,104 @@ class SessionTest {
     @Test fun `la connexion va jusqu aux notes`() {
         surServeur { ajouter("Courses\n- [ ] pain", categorie = "Perso") }
         val s = session()
-        s.demarrerConnexion("nuage.example")
-        val attente = s.connexion.attendre { it is EtatConnexion.Attente } as EtatConnexion.Attente
-        assertEquals("https://nuage.example/login/v2/flow/page-d-essai", attente.urlPage)
-        assertFalse(attente.ouverte)
-        s.pageOuverte()
-        assertEquals(attente.copy(ouverte = true), s.connexion.value)
+        s.pilote.demarrer("nuage.example")
+        assertEquals(EtatConnexion.Attente("nuage.example"), s.pilote.etat.attendre { it is EtatConnexion.Attente })
+        // La page s'ouvre une seule fois dans le navigateur ; « Rouvrir la page » la retrouve.
+        assertEquals("https://nuage.example/login/v2/flow/page-d-essai", s.pilote.pageAOuvrir.attendre { it != null })
+        s.pilote.pageOuverte()
+        assertNull(s.pilote.pageAOuvrir.value)
+        assertEquals("https://nuage.example/login/v2/flow/page-d-essai", s.pilote.page)
         assertNull(s.compte.value)
 
         surServeur { connexionAccordee = true }
         val compte = s.compte.attendre { it != null }!!
         assertEquals(Compte("https://nuage.example", "camille"), compte)
         assertEquals("nuage.example", compte.hote)
-        s.connexion.attendre { it == EtatConnexion.Repos }
+        s.pilote.etat.attendre { it == EtatConnexion.Saisie() }
         // La première synchronisation part toute seule.
         s.depot.notes.attendre { it.size == 1 }
         assertEquals("Courses", s.depot.notes.value.single().titre)
         s.synchro.attendre { it.derniereReussie > 0 && !it.enCours && it.erreur == null }
         // Le compte est gardé pour le lancement suivant.
-        assertEquals(Identifiants(serveur.base, serveur.utilisateur, serveur.motDePasse), Coffre(prefsCoffre, chiffre).compte())
-        assertNull(Coffre(prefsCoffre, chiffre).demande())
+        assertEquals(Identifiants(serveur.base, serveur.utilisateur, serveur.motDePasse), coffre().compte())
+        assertNull(coffre().demande())
     }
 
     @Test fun `une adresse impossible est refusee sans appeler le reseau`() {
         val s = session()
-        s.demarrerConnexion("   ")
-        assertEquals(EtatConnexion.Echec(GenreErreurConnexion.INTROUVABLE), s.connexion.value)
+        s.pilote.demarrer("   ")
+        assertEquals(EtatConnexion.Saisie(ErreurConnexion.INTROUVABLE), s.pilote.etat.value)
         assertTrue(surServeur { requetes.isEmpty() })
-        s.annulerConnexion()
-        assertEquals(EtatConnexion.Repos, s.connexion.value)
+        s.pilote.annuler()
+        assertEquals(EtatConnexion.Saisie(), s.pilote.etat.value)
     }
 
     @Test fun `un serveur injoignable ou qui n est pas un Nextcloud`() {
         val s = session()
         surServeur { panne = true }
-        s.demarrerConnexion("nuage.example")
-        assertEquals(EtatConnexion.Echec(GenreErreurConnexion.INTROUVABLE), s.connexion.attendre { it is EtatConnexion.Echec })
+        s.pilote.demarrer("nuage.example")
+        assertEquals(EtatConnexion.Saisie(ErreurConnexion.INTROUVABLE), s.pilote.etat.attendre { (it as? EtatConnexion.Saisie)?.erreur != null })
         surServeur { panne = false }
-        s.demarrerConnexion("autre.example")
-        assertEquals(EtatConnexion.Echec(GenreErreurConnexion.PAS_NEXTCLOUD), s.connexion.attendre { it == EtatConnexion.Echec(GenreErreurConnexion.PAS_NEXTCLOUD) })
+        s.pilote.demarrer("autre.example")
+        assertEquals(EtatConnexion.Saisie(ErreurConnexion.PAS_NEXTCLOUD), s.pilote.etat.attendre { it == EtatConnexion.Saisie(ErreurConnexion.PAS_NEXTCLOUD) })
         assertNull(s.compte.value)
     }
 
     @Test fun `un serveur sans l app Notes est refuse et le mot de passe d application retire`() {
         surServeur { appNotes = false; connexionAccordee = true }
         val s = session()
-        s.demarrerConnexion("https://nuage.example")
-        assertEquals(EtatConnexion.Echec(GenreErreurConnexion.SANS_NOTES), s.connexion.attendre { it is EtatConnexion.Echec })
+        s.pilote.demarrer("https://nuage.example")
+        assertEquals(EtatConnexion.Saisie(ErreurConnexion.APP_ABSENTE), s.pilote.etat.attendre { (it as? EtatConnexion.Saisie)?.erreur != null })
         assertNull(s.compte.value)
-        assertNull(Coffre(prefsCoffre, chiffre).compte())
+        assertNull(coffre().compte())
         assertTrue(surServeur { motDePasseRetire })
+    }
+
+    @Test fun `une app Notes trop ancienne est refusee`() {
+        surServeur { versionsApi = listOf("0.2"); connexionAccordee = true }
+        val s = session()
+        s.pilote.demarrer("https://nuage.example")
+        assertEquals(EtatConnexion.Saisie(ErreurConnexion.APP_ABSENTE), s.pilote.etat.attendre { (it as? EtatConnexion.Saisie)?.erreur != null })
+        assertNull(s.compte.value)
+    }
+
+    @Test fun `un compte enregistre avant le kit reste connecte et garde ses notes`() {
+        surServeur { ajouter("Déjà là") }
+        connectee()
+        // Ce qu'écrivait la version d'avant : un seul compte, sous le nom « compte ».
+        val ancien = JSONObject().put("serveur", serveur.base).put("utilisateur", serveur.utilisateur).put("motDePasse", serveur.motDePasse)
+        prefsCoffre.edit().clear().putString("compte", chiffre.chiffrer(ancien.toString())).commit()
+        reseau.value = EtatReseau(connecte = false, wifi = false)
+        val s = session()
+        assertEquals(Compte("https://nuage.example", "camille"), s.compte.value)
+        assertEquals(listOf("Déjà là"), s.depot.notes.value.map { it.titre })
+        assertEquals(EtatConnexion.Saisie(), s.pilote.etat.value)
+        // Et la synchronisation marche avec ce compte.
+        surServeur { ajouter("Arrivée depuis") }
+        reseau.value = EtatReseau(connecte = true, wifi = true)
+        s.depot.notes.attendre { it.size == 2 }
+    }
+
+    @Test fun `une reconnexion qui echoue garde le compte et les notes`() {
+        surServeur { ajouter("Déjà là") }
+        val s = connectee()
+        surServeur { panne = true }
+        s.pilote.demarrer("https://nuage.example")
+        assertEquals(EtatConnexion.Saisie(ErreurConnexion.INTROUVABLE), s.pilote.etat.attendre { (it as? EtatConnexion.Saisie)?.erreur != null })
+        s.pilote.annuler()
+        assertEquals(EtatConnexion.Saisie(), s.pilote.etat.value)
+        assertNotNull(s.compte.value)
+        assertEquals(1, s.depot.notes.value.size)
+        assertNotNull(coffre().compte())
     }
 
     @Test fun `annuler la connexion arrete les questions au serveur`() {
         val s = session()
-        s.demarrerConnexion("nuage.example")
-        s.connexion.attendre { it is EtatConnexion.Attente }
-        s.annulerConnexion()
-        assertEquals(EtatConnexion.Repos, s.connexion.value)
-        assertNull(Coffre(prefsCoffre, chiffre).demande())
+        s.pilote.demarrer("nuage.example")
+        s.pilote.etat.attendre { it is EtatConnexion.Attente }
+        s.pilote.annuler()
+        assertEquals(EtatConnexion.Saisie(), s.pilote.etat.value)
+        assertNull(coffre().demande())
         Thread.sleep(100)
         val avant = surServeur { requetes.size }
         Thread.sleep(150)
@@ -178,11 +220,12 @@ class SessionTest {
 
     @Test fun `une connexion commencee reprend apres la fermeture de l app`() {
         val premiere = session()
-        premiere.demarrerConnexion("nuage.example")
-        premiere.connexion.attendre { it is EtatConnexion.Attente }
+        premiere.pilote.demarrer("nuage.example")
+        premiere.pilote.etat.attendre { it is EtatConnexion.Attente }
         // L'app est fermée pendant que l'utilisateur est dans le navigateur, puis rouverte.
         val seconde = session()
-        assertEquals(EtatConnexion.Attente("https://nuage.example/login/v2/flow/page-d-essai", ouverte = true), seconde.connexion.value)
+        assertEquals(EtatConnexion.Attente("nuage.example"), seconde.pilote.etat.value)
+        assertNull("le navigateur ne se rouvre pas tout seul", seconde.pilote.pageAOuvrir.value)
         surServeur { connexionAccordee = true }
         assertNotNull(seconde.compte.attendre { it != null })
     }
@@ -262,7 +305,7 @@ class SessionTest {
     @Test fun `decocher seulement en Wi-Fi fait partir ce qui attendait`() {
         reglages.changer { it.copy(wifiSeulement = true) }
         reseau.value = EtatReseau(connecte = true, wifi = false)
-        Coffre(prefsCoffre, chiffre).garderCompte(Identifiants(serveur.base, serveur.utilisateur, serveur.motDePasse))
+        coffre().garderCompte(Identifiants(serveur.base, serveur.utilisateur, serveur.motDePasse))
         val s = session()
         assertTrue(s.synchro.value.attenteWifi)
         s.depot.creer("patiente")
@@ -295,8 +338,8 @@ class SessionTest {
 
         // Se reconnecter au même compte garde les notes, y compris celle qui attendait.
         surServeur { motDePasseRetire = false }
-        s.demarrerConnexion("https://nuage.example")
-        s.connexion.attendre { it is EtatConnexion.Attente }
+        s.pilote.demarrer("https://nuage.example")
+        s.pilote.etat.attendre { it is EtatConnexion.Attente }
         surServeur { connexionAccordee = true }
         s.synchro.attendre { it.erreur == null && !it.enCours && s.depot.enAttente() == 0 }
         assertEquals(2, s.depot.notes.value.size)
@@ -308,13 +351,13 @@ class SessionTest {
         surServeur { ajouter("Note de Camille") }
         connectee()
         // Le compte gardé devient illisible (clé perdue) : au lancement suivant, il faut se reconnecter.
-        prefsCoffre.edit().putString("compte", "illisible").commit()
+        prefsCoffre.edit().putString("comptes", "illisible").commit()
         val s = session()
         assertNull(s.compte.value)
         assertTrue(s.depot.notes.value.isEmpty())
         surServeur { notes.clear(); ajouter("Note du nouveau compte") }
-        s.demarrerConnexion("nuage.example")
-        s.connexion.attendre { it is EtatConnexion.Attente }
+        s.pilote.demarrer("nuage.example")
+        s.pilote.etat.attendre { it is EtatConnexion.Attente }
         surServeur { connexionAccordee = true }
         s.synchro.attendre { it.derniereReussie > 0 && !it.enCours }
         assertEquals(listOf("Note du nouveau compte"), s.depot.notes.value.map { it.titre })
@@ -372,7 +415,7 @@ class SessionTest {
         assertTrue(s.depot.notes.value.isEmpty())
         assertEquals(EtatSynchro(), s.synchro.value)
         assertTrue(s.avis.value.isEmpty())
-        assertNull(Coffre(prefsCoffre, chiffre).compte())
+        assertNull(coffre().compte())
         assertTrue(prefsCoffre.all.isEmpty())
         attendreQue { surServeur { motDePasseRetire } }
         assertTrue(Reglages(contexte).valeurs.value.vueListe)

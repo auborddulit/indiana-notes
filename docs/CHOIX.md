@@ -436,3 +436,13 @@ Le kit n'a pas été modifié. Chaque contournement prend ses couleurs dans le k
 - **Pourquoi :** les anciennes couleurs étaient ternes en thème clair, et certaines trop proches. Sans la conversion, les catégories auraient perdu leur couleur.
 - **À savoir :** les images de `docs/maquettes/` montrent encore l'ancienne palette.
 - **À changer :** facile, dans le kit.
+
+## 6. La connexion du kit (31 décembre 2026)
+
+- **Choisi :** la connexion à Nextcloud est maintenant celle du kit (`kit-nextcloud`, guide § 10), écrans et textes compris. L'app garde seulement ce qui est propre aux notes : vérifier que l'app Notes est sur le serveur, et effacer les notes quand on passe à un autre compte.
+- **Pourquoi :** la même connexion pour toutes les apps. Indiana Notes est la première à s'en servir.
+- **Personne n'a à se reconnecter :** le coffre garde son nom (`coffre`) et sa clé (`indiana_coffre`), et le kit relit l'ancien format.
+- **Ce qui change à l'écran :** « Rouvrir la page » est un bouton secondaire, le nom du serveur s'affiche pendant l'attente, et deux messages sont nouveaux (adresse sans `https://`, délai de vingt minutes passé).
+- **Sécurité :** les certificats que l'utilisateur a installés lui-même sur le téléphone sont acceptés, pour les serveurs de maison. C'est la règle du kit, décidée par le propriétaire le 30 décembre 2026.
+- **Gardé dans l'app :** la carte d'état de l'accueil, qui sert aussi pour le hors ligne et les pannes, et le champ de saisie des liens et des catégories.
+- **À changer :** coûteux, puisque le mécanisme de l'app a été retiré.

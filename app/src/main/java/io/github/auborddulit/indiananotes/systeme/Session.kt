@@ -3,32 +3,31 @@ package io.github.auborddulit.indiananotes.systeme
 import android.content.Context
 import io.github.auborddulit.indiananotes.R
 import io.github.auborddulit.indiananotes.donnees.Base
-import io.github.auborddulit.indiananotes.donnees.Coffre
 import io.github.auborddulit.indiananotes.donnees.Reglages
 import io.github.auborddulit.indiananotes.markdown.Texte
 import io.github.auborddulit.indiananotes.notes.Depot
 import io.github.auborddulit.indiananotes.notes.Note
 import io.github.auborddulit.indiananotes.notes.Suivi
-import io.github.auborddulit.indiananotes.sync.Adresse
 import io.github.auborddulit.indiananotes.sync.ApiNotes
 import io.github.auborddulit.indiananotes.sync.Avis
-import io.github.auborddulit.indiananotes.sync.DemandeConnexion
-import io.github.auborddulit.indiananotes.sync.ErreurConnexion
 import io.github.auborddulit.indiananotes.sync.ErreurSync
-import io.github.auborddulit.indiananotes.sync.FluxConnexion
-import io.github.auborddulit.indiananotes.sync.GenreErreurConnexion
-import io.github.auborddulit.indiananotes.sync.Http
-import io.github.auborddulit.indiananotes.sync.HttpJava
-import io.github.auborddulit.indiananotes.sync.Identifiants
 import io.github.auborddulit.indiananotes.sync.Rapport
 import io.github.auborddulit.indiananotes.sync.Synchronisation
+import io.github.auborddulit.indiananotes.sync.plusHauteVersion1
+import io.github.auborddulit.kit.ErreurConnexion
+import io.github.auborddulit.kit.nextcloud.Adresse
+import io.github.auborddulit.kit.nextcloud.Coffre
+import io.github.auborddulit.kit.nextcloud.EchecConnexion
+import io.github.auborddulit.kit.nextcloud.Http
+import io.github.auborddulit.kit.nextcloud.HttpJava
+import io.github.auborddulit.kit.nextcloud.Identifiants
+import io.github.auborddulit.kit.nextcloud.PiloteConnexion
 import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.delay
@@ -47,31 +46,12 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
+import org.json.JSONObject
 
 /** Le compte connecté, sans son mot de passe (lui ne sort pas de la [Session]). */
 data class Compte(val serveur: String, val utilisateur: String) {
     /** L'adresse du serveur sans « https:// » : « cloud.exemple.org ». */
-    val hote: String get() = serveur.substringAfter("://")
-}
-
-/** Où en est la connexion au serveur (écran de première ouverture). */
-sealed interface EtatConnexion {
-    /** Rien en cours. */
-    data object Repos : EtatConnexion
-
-    /** L'app contacte le serveur pour demander la page de connexion. */
-    data object Demarrage : EtatConnexion
-
-    /**
-     * La page de connexion [urlPage] attend l'utilisateur dans le navigateur.
-     * [ouverte] : l'écran a déjà lancé le navigateur (il ne faut pas le relancer à chaque retour dans l'app).
-     */
-    data class Attente(val urlPage: String, val ouverte: Boolean) : EtatConnexion
-
-    /** Connexion accordée : l'app vérifie que le serveur a bien l'app Notes. */
-    data object Verification : EtatConnexion
-
-    data class Echec(val genre: GenreErreurConnexion) : EtatConnexion
+    val hote: String get() = Adresse.nomAffiche(serveur)
 }
 
 /**
@@ -89,26 +69,30 @@ data class EtatSynchro(
 
 /**
  * Ce qui vit aussi longtemps que l'app : le compte, les notes du téléphone et leur synchronisation.
- * Les écrans lisent les états ([compte], [connexion], [synchro]…) et demandent des actions ; tout le
- * travail (réseau, écritures) se fait ici, hors du fil de l'écran.
+ * Les écrans lisent les états ([compte], [synchro]…) et demandent des actions ; tout le
+ * travail (réseau, écritures) se fait ici, hors du fil de l'écran. La connexion au serveur est celle du
+ * kit ([pilote]) : la session ajoute seulement ce qui est propre aux notes.
  *
  * Rien n'est jamais effacé tout seul : seules [deconnecter] et la connexion à un autre compte vident le téléphone.
  */
 class Session internal constructor(
     contexte: Context,
     val reglages: Reglages,
-    private val coffre: Coffre,
+    coffre: Coffre,
     private val base: Base,
     private val http: Http,
     val reseau: StateFlow<EtatReseau>,
     private val io: CoroutineDispatcher = Dispatchers.IO,
     private val principal: CoroutineDispatcher = Dispatchers.Main,
     private val horloge: () -> Long = { System.currentTimeMillis() },
-    private val pauseSondage: Long = PAUSE_SONDAGE,
+    pauseSondage: Long = PiloteConnexion.PAUSE_SONDAGE,
     private val pauseChangement: Long = PAUSE_CHANGEMENT,
 ) {
     constructor(context: Context, reglages: Reglages) : this(
-        context.applicationContext, reglages, Coffre(context), Base(context), HttpJava(AGENT),
+        context.applicationContext, reglages,
+        // Les noms d'avant le kit : le compte déjà enregistré est relu, personne n'a à se reconnecter.
+        Coffre(context, fichier = FICHIER_COFFRE, alias = CLE_COFFRE),
+        Base(context), HttpJava(AGENT),
         Reseau(context).etat,
     )
 
@@ -116,22 +100,26 @@ class Session internal constructor(
 
     // Une erreur imprévue dans un travail de fond ne doit jamais fermer l'app.
     private val portee = CoroutineScope(SupervisorJob() + Dispatchers.Default + CoroutineExceptionHandler { _, _ -> })
-    private val flux = FluxConnexion(http)
 
-    /** Le compte avec son mot de passe d'application : ne sort jamais d'ici, ni dans un état, ni dans un journal. */
+    /** Le compte avec son mot de passe d'application : ni dans un état lu par les écrans, ni dans un journal. */
     @Volatile private var identifiants: Identifiants? = coffre.compte()
 
     /** Les notes du téléphone. Le dépôt existe toujours ; il est vide tant qu'on n'est pas connecté. */
     val depot: Depot
 
     private val _compte = MutableStateFlow(identifiants?.let { Compte(it.serveur, it.utilisateur) })
-    private val _connexion = MutableStateFlow<EtatConnexion>(EtatConnexion.Repos)
     private val _synchro: MutableStateFlow<EtatSynchro>
     private val _avis = MutableStateFlow<List<Avis>>(emptyList())
 
     /** Le compte connecté ; null = pas connecté (l'écran de première ouverture se montre). */
     val compte: StateFlow<Compte?> = _compte.asStateFlow()
-    val connexion: StateFlow<EtatConnexion> = _connexion.asStateFlow()
+
+    /**
+     * La connexion au serveur, donnée telle quelle à l'écran du kit. Sert aussi à se reconnecter au même
+     * compte (mot de passe d'application retiré sur le serveur) : les notes restent.
+     */
+    val pilote: PiloteConnexion
+
     val synchro: StateFlow<EtatSynchro>
 
     /** Ce que les synchronisations ont à dire à l'utilisateur et qui n'a pas encore été montré. */
@@ -139,7 +127,6 @@ class Session internal constructor(
 
     private val verrou = Mutex()
     private val enFile = AtomicBoolean(false)
-    private var travailConnexion: Job? = null
 
     private val wifiSeulement: Boolean get() = reglages.valeurs.value.wifiSeulement
 
@@ -179,11 +166,14 @@ class Session internal constructor(
                 utilisable = maintenant
             }
         }
-        // Une connexion commencée avant que l'app soit fermée : on continue d'attendre la réponse du serveur.
-        coffre.demande()?.let { (demande, expireA) ->
-            _connexion.value = EtatConnexion.Attente(demande.urlPage, ouverte = true)
-            travailConnexion = portee.launch { sonder(demande, expireA) }
-        }
+        // Créé en dernier : une connexion commencée avant que l'app soit fermée reprend aussitôt.
+        pilote = PiloteConnexion(
+            coffre, http, portee,
+            unSeulCompte = true,
+            verifier = { flux, ident -> verifierNotes(flux.capacites(ident)) },
+            avantDeGarder = ::adopter,
+            io = io, horloge = horloge, pauseSondage = pauseSondage,
+        )
         if (identifiants != null) synchroniser()
     }
 
@@ -215,7 +205,7 @@ class Session internal constructor(
         _synchro.update { it.copy(enCours = true, attenteWifi = false) }
         val rapport = try {
             withContext(io) {
-                Synchronisation(depot, ApiNotes(http, ident), contexte.getString(R.string.suffixe_autre_version), horloge).synchroniser()
+                Synchronisation(depot, ApiNotes(http, ident.serveur, ident.utilisateur, ident.motDePasse), contexte.getString(R.string.suffixe_autre_version), horloge).synchroniser()
             }
         } catch (e: CancellationException) {
             throw e
@@ -240,112 +230,25 @@ class Session internal constructor(
 
     // ----- Connexion
 
-    /**
-     * Commence la connexion au serveur dont l'utilisateur a tapé l'adresse. Sert aussi à se
-     * reconnecter au même compte (mot de passe d'application retiré sur le serveur) : les notes restent.
-     */
-    fun demarrerConnexion(saisie: String) {
-        travailConnexion?.cancel()
-        coffre.oublierDemande()
-        val serveur = Adresse.normaliser(saisie)
-        if (serveur == null) {
-            _connexion.value = EtatConnexion.Echec(GenreErreurConnexion.INTROUVABLE)
-            return
-        }
-        _connexion.value = EtatConnexion.Demarrage
-        travailConnexion = portee.launch {
-            val demande = try {
-                withContext(io) { flux.demarrer(serveur) }
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                _connexion.value = EtatConnexion.Echec(genreDe(e))
-                return@launch
-            }
-            val expireA = horloge() + DUREE_DEMANDE
-            coffre.garderDemande(demande, expireA)
-            _connexion.value = EtatConnexion.Attente(demande.urlPage, ouverte = false)
-            sonder(demande, expireA)
-        }
+    /** Le serveur a-t-il l'app Notes, assez récente ? Sinon, la connexion est refusée avec le message du kit. */
+    private fun verifierNotes(capacites: JSONObject) {
+        val annoncees = capacites.optJSONObject("notes")?.optJSONArray("api_version")
+        val versions = (0 until (annoncees?.length() ?: 0)).mapNotNull { annoncees?.opt(it) as? String }
+        if (plusHauteVersion1(versions) == null) throw EchecConnexion(ErreurConnexion.APP_ABSENTE)
     }
 
-    /** L'écran a lancé le navigateur sur la page de connexion. */
-    fun pageOuverte() {
-        _connexion.update { if (it is EtatConnexion.Attente) it.copy(ouverte = true) else it }
-    }
-
-    /** Abandonne la connexion en cours (ou efface le message d'erreur). */
-    fun annulerConnexion() {
-        travailConnexion?.cancel()
-        coffre.oublierDemande()
-        _connexion.value = EtatConnexion.Repos
-    }
-
-    private fun genreDe(e: Exception): GenreErreurConnexion = (e as? ErreurConnexion)?.genre ?: GenreErreurConnexion.INTROUVABLE
-
-    /** Demande régulièrement au serveur si l'utilisateur a accepté la connexion dans le navigateur. */
-    private suspend fun sonder(demande: DemandeConnexion, expireA: Long) {
-        while (horloge() < expireA) {
-            delay(pauseSondage)
-            val ident = try {
-                withContext(io) { flux.sonder(demande) }
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                val genre = genreDe(e)
-                if (genre != GenreErreurConnexion.INTROUVABLE) {
-                    coffre.oublierDemande()
-                    _connexion.value = EtatConnexion.Echec(genre)
-                    return
-                }
-                null // Réseau coupé un instant (le navigateur est au premier plan) : on redemandera.
-            }
-            if (ident != null) {
-                terminer(ident)
-                return
-            }
-        }
-        // Le serveur n'attend plus au bout de 20 minutes.
-        coffre.oublierDemande()
-        _connexion.value = EtatConnexion.Repos
-    }
-
-    private suspend fun terminer(ident: Identifiants) {
-        _connexion.value = EtatConnexion.Verification
-        coffre.oublierDemande()
-        var erreur: GenreErreurConnexion? = null
-        for (essai in 1..ESSAIS_VERIFICATION) {
-            erreur = try {
-                withContext(io) { flux.verifierNotes(ident) }
-                null
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                genreDe(e)
-            }
-            if (erreur != GenreErreurConnexion.INTROUVABLE) break
-            if (essai < ESSAIS_VERIFICATION) delay(pauseSondage)
-        }
-        if (erreur != null) {
-            // Le mot de passe d'application ne servira pas : on le retire du serveur.
-            withContext(io) { flux.revoquer(ident) }
-            _connexion.value = EtatConnexion.Echec(erreur)
-            return
-        }
+    /** Le serveur a accepté [ident] : la session passe à ce compte. Le pilote le range dans le coffre juste après. */
+    private suspend fun adopter(ident: Identifiants, dejaConnu: Boolean) {
         verrou.withLock {
-            val ancien = identifiants
-            val memeCompte = ancien != null && ancien.serveur == ident.serveur && ancien.utilisateur.equals(ident.utilisateur, ignoreCase = true)
-            if (!memeCompte) {
+            if (!dejaConnu) {
                 // Un autre compte (ou des restes d'un compte devenu illisible) : ses notes ne doivent pas se mélanger aux nouvelles.
                 depot.toutEffacer()
                 _avis.value = emptyList()
             }
-            coffre.garderCompte(ident)
             identifiants = ident
             _synchro.value = EtatSynchro(derniereReussie = depot.suivi.value.derniereSynchro, attenteWifi = attenteWifi(reseau.value))
             _compte.value = Compte(ident.serveur, ident.utilisateur)
         }
-        _connexion.value = EtatConnexion.Repos
         synchroniser()
     }
 
@@ -355,17 +258,16 @@ class Session internal constructor(
      * [fini] est appelé sur le fil de l'écran quand tout est effacé (après la synchronisation en cours, s'il y en a une).
      */
     fun deconnecter(fini: () -> Unit) {
-        travailConnexion?.cancel()
+        pilote.annuler()
         val ident = identifiants
         identifiants = null
         portee.launch {
-            if (ident != null) launch(io) { flux.revoquer(ident) }
+            // Le kit oublie le compte tout de suite, puis retire le mot de passe du serveur sans qu'on l'attende.
+            if (ident != null) pilote.deconnecter(ident)
             verrou.withLock {
                 depot.toutEffacer()
-                coffre.toutOublier()
                 _avis.value = emptyList()
                 _synchro.value = EtatSynchro()
-                _connexion.value = EtatConnexion.Repos
                 _compte.value = null
             }
             withContext(principal) { fini() }
@@ -384,14 +286,11 @@ class Session internal constructor(
     internal companion object {
         const val AGENT = "Indiana Notes (Android)"
 
-        /** Pause entre deux questions au serveur pendant la connexion, en millisecondes. */
-        const val PAUSE_SONDAGE = 2_000L
+        /** Le coffre et sa clé gardent les noms qu'ils avaient avant le kit. */
+        const val FICHIER_COFFRE = "coffre"
+        const val CLE_COFFRE = "indiana_coffre"
 
         /** Attente après le dernier changement avant de synchroniser, en millisecondes. */
         const val PAUSE_CHANGEMENT = 4_000L
-
-        /** Le serveur garde une demande de connexion 20 minutes. */
-        const val DUREE_DEMANDE = 20 * 60 * 1000L
-        const val ESSAIS_VERIFICATION = 3
     }
 }

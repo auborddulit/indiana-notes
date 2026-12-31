@@ -123,6 +123,8 @@ androidComponents {
 dependencies {
     // Kit graphisme commun (sous-module kit-graphisme-app/) : thème, couleurs, police Outfit, composants.
     implementation(project(":kit-compose"))
+    // La connexion à Nextcloud : adresse, page du serveur, compte chiffré, requêtes.
+    implementation(project(":kit-nextcloud"))
 
     val composeBom = platform("androidx.compose:compose-bom:2025.05.01")
     implementation(composeBom)

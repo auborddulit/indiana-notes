@@ -7,9 +7,12 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.foundation.layout.padding
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.Modifier
 import com.github.takahirom.roborazzi.captureRoboImage
+import io.github.auborddulit.indiananotes.R
 import io.github.auborddulit.indiananotes.donnees.Preferences
 import io.github.auborddulit.indiananotes.editeur.Editeur
 import io.github.auborddulit.indiananotes.editeur.Mode
@@ -18,9 +21,7 @@ import io.github.auborddulit.indiananotes.markdown.POTAGER
 import io.github.auborddulit.indiananotes.markdown.Texte
 import io.github.auborddulit.indiananotes.notes.Note
 import io.github.auborddulit.indiananotes.sync.ErreurSync
-import io.github.auborddulit.indiananotes.sync.GenreErreurConnexion
 import io.github.auborddulit.indiananotes.systeme.Compte
-import io.github.auborddulit.indiananotes.systeme.EtatConnexion
 import io.github.auborddulit.indiananotes.systeme.EtatReseau
 import io.github.auborddulit.indiananotes.systeme.EtatSynchro
 import io.github.auborddulit.indiananotes.ui.editeur.ActionsEditeur
@@ -28,6 +29,10 @@ import io.github.auborddulit.indiananotes.ui.editeur.EcranEditeur
 import io.github.auborddulit.indiananotes.ui.editeur.EtatChamp
 import io.github.auborddulit.indiananotes.ui.editeur.NoteOuverte
 import io.github.auborddulit.kit.Accent
+import io.github.auborddulit.kit.BoiteDeconnexion
+import io.github.auborddulit.kit.EcranConnexion
+import io.github.auborddulit.kit.ErreurConnexion
+import io.github.auborddulit.kit.EtatConnexion
 import io.github.auborddulit.kit.Kit
 import io.github.auborddulit.kit.KitTheme
 import io.github.auborddulit.kit.ModeTheme
@@ -160,13 +165,23 @@ class EcransTest {
 
     @Test fun `quoi de neuf`() = dessiner("13-quoi-de-neuf") { EcranNouveautes(onRetour = {}) }
 
-    @Test fun connexion() = dessiner("14-premiere-ouverture") {
-        EcranConnexion(EtatConnexion.Repos, onConnecter = {}, onRouvrir = {}, onAnnuler = {})
-    }
+    /** L'écran du kit, avec les mots d'Indiana Notes, comme le montre [Appli]. */
+    @Composable private fun Connexion(etat: EtatConnexion, adresse: String = "", onFermer: (() -> Unit)? = null) = EcranConnexion(
+        painterResource(R.drawable.ic_trait), stringResource(R.string.nom_debut), stringResource(R.string.nom_fin),
+        stringResource(R.string.connexion_phrase), stringResource(R.string.connexion_app_serveur), etat, adresse,
+        onAdresse = {}, onConnecter = {}, onRouvrir = {}, onAnnuler = {}, signature = stringResource(R.string.signature), onFermer = onFermer,
+    )
+
+    @Test fun connexion() = dessiner("14-premiere-ouverture") { Connexion(EtatConnexion.Saisie()) }
 
     @Test fun `connexion en attente et en erreur`() {
-        dessiner("14-connexion-attente") { EcranConnexion(EtatConnexion.Attente("https://cloud.exemple.org/login", true), onConnecter = {}, onRouvrir = {}, onAnnuler = {}) }
-        dessiner("14-connexion-erreur") { EcranConnexion(EtatConnexion.Echec(GenreErreurConnexion.SANS_NOTES), onConnecter = {}, onRouvrir = {}, onAnnuler = {}, adresseConnue = "cloud.exemple.org") }
+        dessiner("14-connexion-attente") { Connexion(EtatConnexion.Attente("cloud.exemple.org")) }
+        dessiner("14-connexion-erreur") { Connexion(EtatConnexion.Saisie(ErreurConnexion.APP_ABSENTE), "cloud.exemple.org") }
+        dessiner("14-reconnexion-erreur") { Connexion(EtatConnexion.Saisie(ErreurConnexion.INTROUVABLE), "https://cloud.exemple.org", onFermer = {}) }
+    }
+
+    @Test fun deconnexion() = dessiner("12-deconnexion") {
+        BoiteDeconnexion(stringResource(R.string.deconnexion_texte), onDeconnecter = {}, onAnnuler = {}, enAttente = 2)
     }
 
     @Test fun verrou() = dessiner("verrou") { EcranVerrou(onDeverrouiller = {}) }

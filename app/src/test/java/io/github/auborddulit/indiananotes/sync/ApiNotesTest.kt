@@ -1,5 +1,9 @@
 package io.github.auborddulit.indiananotes.sync
 
+import io.github.auborddulit.kit.nextcloud.HttpJava
+import io.github.auborddulit.kit.nextcloud.Reponse
+import io.github.auborddulit.kit.nextcloud.Requete
+import io.github.auborddulit.kit.nextcloud.authBasic
 import java.io.IOException
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
@@ -14,7 +18,7 @@ import org.junit.Test
 class ApiNotesTest {
 
     private val serveur = FauxServeur()
-    private val api = ApiNotes(serveur, Identifiants(serveur.base, serveur.utilisateur, serveur.motDePasse))
+    private val api = ApiNotes(serveur, serveur.base, serveur.utilisateur, serveur.motDePasse)
 
     /** Une API branchée sur une réponse écrite à la main. */
     private fun apiQuiRepond(code: Int, corps: String, entetes: Map<String, String> = emptyMap()) =

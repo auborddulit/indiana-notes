@@ -10,10 +10,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -22,9 +20,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import io.github.auborddulit.indiananotes.R
@@ -32,6 +28,7 @@ import io.github.auborddulit.indiananotes.donnees.Preferences
 import io.github.auborddulit.indiananotes.donnees.TailleTexte
 import io.github.auborddulit.indiananotes.systeme.Compte
 import io.github.auborddulit.kit.Aide
+import io.github.auborddulit.kit.BoiteDeconnexion
 import io.github.auborddulit.kit.Carte
 import io.github.auborddulit.kit.EnTeteSecondaire
 import io.github.auborddulit.kit.Kit
@@ -40,6 +37,7 @@ import io.github.auborddulit.kit.LigneReglage
 import io.github.auborddulit.kit.PiedDeVersion
 import io.github.auborddulit.kit.base.R as KitR
 import io.github.auborddulit.kit.SectionApparence
+import io.github.auborddulit.kit.SectionCompte
 import io.github.auborddulit.kit.Selecteur
 import io.github.auborddulit.kit.Separateur
 import io.github.auborddulit.kit.TitreSection
@@ -70,15 +68,7 @@ fun EcranReglages(
     Column(modifier.fillMaxSize()) {
         EnTeteSecondaire(stringResource(KitR.string.kit_reglages), onRetour)
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 12.dp)) {
-            TitreSection(stringResource(R.string.reglages_compte))
-            Carte(interieur = PaddingValues(0.dp), espacement = 0.dp) {
-                LigneReglage(
-                    stringResource(R.string.reglages_serveur),
-                    sousTitre = compte?.let { stringResource(R.string.reglages_connecte, it.hote, it.utilisateur) },
-                )
-                Separateur()
-                LigneReglage(stringResource(R.string.reglages_deconnecter), onClick = { confirmer = true })
-            }
+            if (compte != null) SectionCompte(compte.hote, compte.utilisateur, onDeconnecter = { confirmer = true })
 
             TitreSection(stringResource(R.string.reglages_notes))
             Carte(interieur = PaddingValues(0.dp), espacement = 0.dp) {
@@ -124,23 +114,9 @@ fun EcranReglages(
     }
 
     if (confirmer) {
-        AlertDialog(
-            onDismissRequest = { confirmer = false },
-            containerColor = c.fond, titleContentColor = c.texte, textContentColor = c.texte,
-            title = { Text(stringResource(R.string.deconnexion_titre)) },
-            text = {
-                Column {
-                    Text(stringResource(R.string.deconnexion_texte))
-                    if (enAttente > 0) {
-                        Espace(12)
-                        Text(pluralStringResource(R.plurals.deconnexion_en_attente, enAttente, enAttente), color = c.erreur, fontWeight = FontWeight.SemiBold)
-                    }
-                }
-            },
-            confirmButton = {
-                TextButton(onClick = { confirmer = false; onDeconnecter() }) { Text(stringResource(R.string.reglages_deconnecter), color = c.erreur) }
-            },
-            dismissButton = { TextButton(onClick = { confirmer = false }) { Text(stringResource(R.string.annuler), color = c.texte) } },
+        BoiteDeconnexion(
+            stringResource(R.string.deconnexion_texte), onDeconnecter = { confirmer = false; onDeconnecter() },
+            onAnnuler = { confirmer = false }, enAttente = enAttente,
         )
     }
 }

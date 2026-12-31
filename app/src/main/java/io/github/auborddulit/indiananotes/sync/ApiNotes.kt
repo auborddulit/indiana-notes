@@ -1,5 +1,9 @@
 package io.github.auborddulit.indiananotes.sync
 
+import io.github.auborddulit.kit.nextcloud.Http
+import io.github.auborddulit.kit.nextcloud.Reponse
+import io.github.auborddulit.kit.nextcloud.Requete
+import io.github.auborddulit.kit.nextcloud.authBasic
 import java.io.IOException
 import java.time.ZonedDateTime
 import java.time.format.DateTimeFormatter
@@ -80,8 +84,6 @@ sealed interface ResultatEnvoi {
  * Une panne de réseau lève une [IOException] ; un code de réponse imprévu, une [ErreurServeur].
  */
 class ApiNotes(private val http: Http, serveur: String, utilisateur: String, motDePasse: String) {
-
-    constructor(http: Http, ident: Identifiants) : this(http, ident.serveur, ident.utilisateur, ident.motDePasse)
 
     private val base = "$serveur/index.php/apps/notes/api/v1"
     private val auth = authBasic(utilisateur, motDePasse)
